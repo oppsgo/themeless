@@ -82,7 +82,7 @@ public class ViewBinding implements IViewBinding {
     private OnViewThemeUpdateListener updateListener;
 
     /**
-     * 临时 Binding 在未 apply 时复用的 Context Resolver，避免每次 setXxx 都 new。
+     * 尚未走页面 Resolver 时复用的 Context Resolver，避免每次 setXxx 都 new。
      * 主线程专用，无锁。
      */
     @Nullable
@@ -421,7 +421,7 @@ public class ViewBinding implements IViewBinding {
     // ---- 手动 setXxx 的内部通路 ----
 
     /**
-     * 记值，不立刻刷。不挂 tag；未 inflate 挂载的临时 Binding 只影响本次对象。
+     * 记值，不立刻刷。值留在本 Binding；已挂 tag（含临时）时后续 apply 会再刷。
      */
     protected final void setAttr(@AttrRes int attr, @Nullable ResourceRef<?> ref) {
         ViewAttr target = findAttr(attr);
@@ -532,15 +532,15 @@ public class ViewBinding implements IViewBinding {
     /**
      * 安装容器钩子（注册子项挂载监听等）。须幂等。
      * <p>
-     * 由 {@link ThemeDelegate} 在 inflate 挂载时调用；{@link ThemeManager#of(View)} 临时创建不装钩子。
-     * 需要时也可显式调用。
+     * 仅正式挂载时调用（{@link ThemeDelegate} inflate / {@link ThemeManager#attach}）；
+     * {@link ThemeManager#of(View)} 挂临时 tag 不装钩子。
      */
     public void onAttached() {
     }
 
     /**
      * 卸下容器钩子。须在从未 {@link #onAttached()} 时也安全（勿误清外部监听）。
-     * {@link ThemeManager#detach(View)} 会调用。
+     * {@link ThemeManager#detach(View)} 会调用（临时与正式均可）。
      */
     public void onDetached() {
     }

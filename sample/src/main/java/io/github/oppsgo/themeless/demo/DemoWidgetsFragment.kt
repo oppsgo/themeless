@@ -64,7 +64,7 @@ class DemoWidgetsFragment : Fragment() {
 
         val rows = view.findViewById<LinearLayout>(R.id.themeExtraRows)
         view.findViewById<Button>(R.id.btnThemeUnmanaged).setOnClickListener {
-            // new 出来未 inflate：of 临时 Binding 不挂 tag；setXxx 用当前 ResourceResolver 写一次，之后切肤不再跟。
+            // new 出来未 inflate：of 挂临时 tag，setXxx 立刻写色；后续 apply 同样会刷到（与 inflate 效果一致）。
             val created = TextView(requireContext()).apply {
                 text = getString(R.string.theme_demo_unmanaged_line)
                 textSize = 16f

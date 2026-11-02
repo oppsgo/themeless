@@ -159,8 +159,10 @@ if (skin != null) ThemeManager.get().apply(this, skin)
 | `ThemeManager.refresh(Context)` / `refresh(View)` | 仅刷新，不换 Resolver |
 | `ThemeManager.getModCount` / `MOD_COUNT_NONE` | 该页刷新代数；未 install 返回 `MOD_COUNT_NONE` |
 | `ThemeManager.registry` | Binding 注册表（`register` / `resolve` / `isRegistered`） |
-| `ThemeManager.of(view)` / `of(view, Class)` | 取 Binding：已挂载复用，否则按注册表创建并挂 tag |
-| `ThemeManager.find(view)` / `detach(view)` | 只查已挂载的 Binding / 卸下（含容器钩子） |
+| `ThemeManager.of(view)` / `of(view, Class)` | 取 Binding：已挂复用，否则创建并挂<strong>临时</strong> tag（参与 apply，不装钩子） |
+| `ThemeManager.attach(view, binding)` | 提升为正式挂载（清临时标记 + 容器钩子）；inflate 路径会调 |
+| `ThemeManager.isTemporary(view)` / `IViewBinding.isTemporary()` | 是否仍为临时（Binding 挂在临时 tag，尚未 attach） |
+| `ThemeManager.find(view)` / `detach(view)` | 查已挂 tag 的 Binding（临时或正式）/ 卸下（含钩子） |
 | `ThemeManager.addOnThemeUpdateListener` | 整页刷新完成回调（可多个，随页面回收） |
 | `IViewBinding.setOnViewThemeUpdateListener` | 单 View 刷新完成回调（后设覆盖先设） |
 | `ViewBinding.setBackground / setBackgroundTint` | 手动绑定并立刻写 View（`ColorRef` / `DrawableRef` / 资源 id 重载） |
@@ -180,13 +182,14 @@ if (skin != null) ThemeManager.get().apply(this, skin)
 
 `ListView` / `GridView` / `ExpandableListView` 由 `AbsListViewBinding` 处理：换肤后 item 复用滑回来时补刷，避免仍是旧色。
 
-**默认行为**：Binding 挂载（`ThemeManager.of` / inflate）后占用 `ViewGroup.setOnHierarchyChangeListener`，子 View 挂上时补刷该 child。`ViewGroup` 对该 listener 只有 setter、无 getter，直接对 View 再 `set` 会覆盖 Binding。
+**默认行为**：正式挂载（inflate / `attach`）后占用 `ViewGroup.setOnHierarchyChangeListener`，子 View 挂上时补刷该 child。仅 `of` 挂临时 tag **不**装该钩子；需要 hierarchy 补刷时再 `attach`。`ViewGroup` 对该 listener 只有 setter、无 getter，直接对 View 再 `set` 会覆盖 Binding。
 
-**外部也要 hierarchy 回调时**：用 Binding 代理，勿直接对 View 设置；子项挂上时**先回调外部，再补刷**：
+**外部也要 hierarchy 回调时**：先正式挂载再用 Binding 代理，勿直接对 View 设置；子项挂上时**先回调外部，再补刷**：
 
 ```kotlin
-ThemeManager.get().of(list, AbsListViewBinding::class.java)
-    .setOnHierarchyChangeListener { parent, child -> /* 你的逻辑 */ }
+val binding = ThemeManager.get().of(list, AbsListViewBinding::class.java)
+ThemeManager.get().attach(list, binding)
+binding.setOnHierarchyChangeListener { parent, child -> /* 你的逻辑 */ }
 ```
 
 **三方 SDK 已占用该槽位时**：注册不占用的构造：
@@ -201,7 +204,7 @@ ThemeManager.get().registry().register(AbsListView::class.java) { AbsListViewBin
 
 | 方式 | 适用 |
 |------|------|
-| hierarchy（默认） | inflate 场景；子项挂上只刷一个 |
+| hierarchy（默认） | inflate / `attach` 正式挂载后；子项挂上只刷一个 |
 | Binding 代理 `setOnHierarchyChangeListener` | 自己也要 hierarchy 回调 |
 | `hierarchy = false` + `getView` 里 `refresh` | 三方已占用槽位（推荐） |
 | `setAutoRefresh(true)` | 兜底；layout 时刷可见 child |

@@ -26,7 +26,7 @@ import io.github.oppsgo.android.theme.binding.ViewBinding;
  * 既创建 View，也保管这一页的 {@link ResourceResolver} 和刷新代数，不另建表。
  * 实现 {@link LayoutInflater.Factory2} 是为了挂进 LayoutInflater，方便按 Context 找回这一份。
  * <p>
- * inflate 时正式挂 Binding（tag + 容器钩子）；{@link ThemeManager#of} 临时创建不登记。
+ * inflate 时：{@link ThemeManager#of} 挂临时 tag → {@code bind} → {@link ThemeManager#attach} 提升为正式（装钩子）。
  */
 public class ThemeDelegate implements LayoutInflater.Factory2 {
 
@@ -120,7 +120,7 @@ public class ThemeDelegate implements LayoutInflater.Factory2 {
         ThemeManager manager = ThemeManager.get();
         IViewBinding binding = manager.of(view);
         binding.bind(attrs);
-        // inflate 才正式登记：挂 tag + 容器钩子；bind 只读 AttributeSet
+        // of 已挂临时 tag；此处提升为正式并装容器钩子；bind 只读 AttributeSet
         manager.attach(view, binding);
         if (!refreshOnInflate) return;
         // 自己就是这一页的委托：直接取当前 resolver，不再按 View Context 回查。

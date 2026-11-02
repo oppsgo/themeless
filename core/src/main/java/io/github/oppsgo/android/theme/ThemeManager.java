@@ -257,10 +257,10 @@ public class ThemeManager {
     }
 
     /**
-     * 取 View 上的 Binding：tag 上已有则复用，否则按注册表<strong>临时创建、不挂 tag</strong>。
+     * 取 View 上的 Binding：tag 上已有则复用（临时或正式），否则按注册表创建并挂<strong>临时</strong> tag。
      * <p>
-     * 正式挂载只发生在 LayoutInflater（{@link ThemeDelegate}）或显式 {@link #attach}。
-     * 临时 Binding 上的 {@code setXxx} 靠 fallback Resolver 立刻写一次，不进换肤级联。
+     * 临时 Binding 参与换肤级联（与正式效果一致），但不装容器钩子。
+     * 正式挂载（钩子）只发生在 LayoutInflater（{@link ThemeDelegate}）或显式 {@link #attach}。
      * <p>
      * 具体类型请用 {@link #of(View, Class)}。
      */
@@ -270,7 +270,9 @@ public class ThemeManager {
         if (existing != null) {
             return existing;
         }
-        return registry.create(view);
+        IViewBinding created = registry.create(view);
+        registry.putTemporary(view, created);
+        return created;
     }
 
     /**
@@ -287,15 +289,15 @@ public class ThemeManager {
     }
 
     /**
-     * 把 Binding 挂到 View tag，使之参与换肤级联。
-     * 通常由 {@link ThemeDelegate} 在 inflate 时调用；{@link #of} 临时创建默认不挂。
+     * 正式挂载 Binding：写入正式 tag、清掉临时 tag、装容器钩子，使之与 inflate 路径一致。
+     * 通常由 {@link ThemeDelegate} 在 inflate 时调用；也可对 {@link #of} 得到的临时 Binding 显式提升。
      */
     public void attach(@NonNull View view, @NonNull IViewBinding binding) {
-        registry.putTag(view, binding);
+        registry.putPermanent(view, binding);
     }
 
     /**
-     * 只查已挂载的 Binding；没有则 {@code null}。
+     * 只查已挂 tag 的 Binding（临时或正式）；没有则 {@code null}。
      */
     @Nullable
     public IViewBinding find(@Nullable View view) {
@@ -303,7 +305,7 @@ public class ThemeManager {
     }
 
     /**
-     * 只查已挂载且类型匹配的 Binding；没有或不匹配则 {@code null}。
+     * 只查已挂 tag 且类型匹配的 Binding；没有或不匹配则 {@code null}。
      */
     @Nullable
     public <T extends IViewBinding> T find(@Nullable View view, @NonNull Class<T> type) {
@@ -312,7 +314,15 @@ public class ThemeManager {
     }
 
     /**
-     * 卸下 View 上的 Binding（含已安装的容器钩子）。挂载过返回 {@code true}。
+     * View 上是否挂着临时 Binding（{@link #of} 尚未 {@link #attach}）。
+     * 未挂载返回 {@code false}。
+     */
+    public boolean isTemporary(@Nullable View view) {
+        return registry.isTemporary(view);
+    }
+
+    /**
+     * 卸下 View 上的 Binding（含已安装的容器钩子）。临时与正式均可；挂过返回 {@code true}。
      */
     public boolean detach(@NonNull View view) {
         return registry.detach(view);

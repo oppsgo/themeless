@@ -94,8 +94,8 @@
     <string name="theme_demo_theme_key_title">ThemeKey 业务属性</string>
     <string name="theme_demo_theme_key_hint">用 ThemeKey.of(\'accentBar\') 登记非 R.attr 槽位；切肤跟肤，点按钮只 set 换 ResourceRef。</string>
     <string name="theme_demo_theme_key_toggle">切换 ThemeKey 色（accent ↔ panel）</string>
-    <string name="theme_demo_unmanaged">未管理文字</string>
-    <string name="theme_demo_unmanaged_line">new + of 写当前肤色一次；再切肤应保持创建时颜色</string>
+    <string name="theme_demo_unmanaged">动态临时 Binding</string>
+    <string name="theme_demo_unmanaged_line">new + of 挂临时 tag；再切肤应跟着变色</string>
     <string name="theme_demo_dialog">对话框</string>
     <string name="theme_demo_popup">浮层</string>
     <string name="theme_demo_dialog_message">这一层会随亮色 / 暗色变</string>

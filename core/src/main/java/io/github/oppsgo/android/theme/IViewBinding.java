@@ -16,8 +16,9 @@ import io.github.oppsgo.android.theme.resource.ResourceValue;
 /**
  * 一个 View 上的主题绑定。记下要随主题变化的属性，刷新时再写回 View。
  * <p>
- * 参与换肤的实例由 LayoutInflater（{@link ThemeDelegate}）挂到 View tag；
- * {@link ThemeManager#of(View)} 可临时创建且不挂 tag（{@code setXxx} 只靠 fallback 写一次）。
+ * {@link ThemeManager#of(View)} 会挂<strong>临时</strong> tag（可复用、参与 apply 级联，不装容器钩子）；
+ * LayoutInflater（{@link ThemeDelegate}）或显式 {@link ThemeManager#attach} 提升为正式挂载。
+ * 临时与正式在换肤效果上一致；差别只在生命周期（钩子 / 临时 tag 与正式 tag）。
  * 也可自行实现本接口（含代理包装），不必继承 {@link ViewBinding}。
  * <p>
  * 属性槽位统一用 {@link ThemeKey}：布局 {@code R.attr} 与业务自有 token 同一套
@@ -33,6 +34,14 @@ public interface IViewBinding {
 
     @NonNull
     View getView();
+
+    /**
+     * 是否为 {@link ThemeManager#of(View)} 挂上、尚未 {@link ThemeManager#attach} 的临时 Binding。
+     * 读 View 上的临时 tag；与 {@link ThemeManager#isTemporary(View)} 一致。
+     */
+    default boolean isTemporary() {
+        return ThemeManager.get().isTemporary(getView());
+    }
 
     /**
      * 从布局 AttributeSet 记下资源引用，不立刻刷到 View。

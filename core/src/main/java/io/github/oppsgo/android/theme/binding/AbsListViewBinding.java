@@ -11,8 +11,8 @@ import androidx.annotation.Nullable;
  * {@link AbsListView}（ListView / GridView / ExpandableListView）：
  * item 复用后重新挂上时补刷，避免换肤后滑回来仍是旧色。
  * <p>
- * {@link #bind(android.util.AttributeSet)}（布局）会 {@link #onAttached()}，从而占用
- * {@link ViewGroup#setOnHierarchyChangeListener}。仅 {@code of} 挂 tag 不装钩子。
+ * 正式挂载（inflate / {@code attach}）会 {@link #onAttached()}，从而占用
+ * {@link ViewGroup#setOnHierarchyChangeListener}。仅 {@code of} 挂临时 tag 不装钩子。
  * 外部若也需要该回调，请用 {@link #setOnHierarchyChangeListener} 代理，勿直接对 View 设置。
  * <p>
  * 构造时传入 {@code false} 可跳过占用该槽位；需要自动补刷时可再
