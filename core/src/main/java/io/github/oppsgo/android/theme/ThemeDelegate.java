@@ -177,6 +177,8 @@ public class ThemeDelegate implements LayoutInflater.Factory2 {
             return;
         }
         windowRoots.add(root);
+        // 重新刷新一次，防止dialog popWindow 等复用时 中间切换不会刷新颜色
+        ThemeManager.get().of(root).refresh();
     }
 
     @Nullable
