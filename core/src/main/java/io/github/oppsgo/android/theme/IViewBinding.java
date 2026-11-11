@@ -112,7 +112,7 @@ public interface IViewBinding {
      * {@link io.github.oppsgo.android.theme.binding.ViewBinding} 实现里：先刷自身属性，
      * 再由 {@code applyDescendants} 级联（ViewGroup / RecyclerView 等各自决定怎么找子 Binding）。
      */
-    void apply(ResourceResolver resolver);
+    boolean apply(ResourceResolver resolver);
 
     /**
      * 设置该 View 每次主题刷新完成的回调；{@code null} 清除。
@@ -134,7 +134,7 @@ public interface IViewBinding {
      * 说明资源未变，直接跳过；否则用当前安装的 Resolver 刷一遍。
      * 用于 View 重新挂载（如 RecyclerView 复用）时的补刷，避免每次都全量重写。
      */
-    void refresh();
+    boolean refresh();
 
     /**
      * 把解析出的 {@link ResourceValue} 写回 View。

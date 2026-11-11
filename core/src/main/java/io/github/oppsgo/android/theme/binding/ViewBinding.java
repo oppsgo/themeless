@@ -368,8 +368,8 @@ public class ViewBinding implements IViewBinding {
      * 特殊属性重写 {@link #applySelf}，容器级联重写 {@link #applyDescendants}。
      */
     @Override
-    public final void apply(ResourceResolver resolver) {
-        if (!isEnabled() || resolver == null) return;
+    public final boolean apply(ResourceResolver resolver) {
+        if (!isEnabled() || resolver == null) return false;
         int current = ThemeManager.get().getModCount(view.getContext());
         if (current != ThemeManager.MOD_COUNT_NONE) {
             this.modCount = current;
@@ -385,6 +385,7 @@ public class ViewBinding implements IViewBinding {
         if (listener != null) {
             listener.onThemeUpdate(this.view, resolver);
         }
+        return true;
     }
 
     /**
@@ -409,13 +410,13 @@ public class ViewBinding implements IViewBinding {
     }
 
     @Override
-    public void refresh() {
+    public boolean refresh() {
         int current = ThemeManager.get().getModCount(view.getContext());
         if (current != ThemeManager.MOD_COUNT_NONE && modCount == current) {
-            return;
+            return false;
         }
         ResourceResolver resolver = ThemeManager.get().getResolver(view.getContext());
-        apply(resolver);
+        return apply(resolver);
     }
 
     // ---- 手动 setXxx 的内部通路 ----

@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.github.oppsgo"
-version = "1.2.3"
+version = "1.2.4"
 
 subprojects {
     group = rootProject.group
