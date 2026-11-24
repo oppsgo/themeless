@@ -138,6 +138,16 @@
 
     <string name="main_entry_vp2_stress_title">ViewPager2 多tab</string>
     <string name="main_entry_webview_day_night_title">WebView 暗黑切换</string>
+    <string name="main_entry_viewstub_theme_crash_title">ViewStub + theme 崩溃复现</string>
+
+    <string name="viewstub_theme_crash_title">ViewStub + theme</string>
+    <string name="viewstub_theme_crash_subtitle">模拟系统 decor 里带 android:theme 的 ViewStub；ThemeDelegate.tryCreateView 在 API &lt; 26 上会把空 Context 传进构造函数。</string>
+    <string name="viewstub_theme_crash_hint_crash_format">本机 API %1$d（&lt; 26）：点下方按钮预期 InflateException / NPE（ViewConfiguration.get）。</string>
+    <string name="viewstub_theme_crash_hint_safe_format">本机 API %1$d（≥ 26）：框架会回填 null Context，通常不崩；仍可点按钮走同一条 inflate 路径做对照。</string>
+    <string name="viewstub_theme_crash_trigger">仅 inflate（构造 ViewStub）</string>
+    <string name="viewstub_theme_crash_trigger_expand">inflate 后再 stub.inflate()</string>
+    <string name="viewstub_theme_crash_ok_format">inflate 成功（API %1$d）。若曾崩溃，修好 tryCreateView 后再试。</string>
+    <string name="viewstub_theme_crash_inflated">ViewStub 已展开</string>
 
     <string name="webview_day_night_title">WebView 暗黑</string>
     <string name="webview_day_night_subtitle">分段按钮：亮色 / 暗色 / 跟随系统，同时刷原生皮肤与 WebView。assets HTML 跟 prefers-color-scheme；可进 B 页，系统返回后退。</string>

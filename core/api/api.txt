@@ -2,15 +2,17 @@
 package io.github.oppsgo.android.theme {
 
   @MainThread public interface IViewBinding {
-    method public void apply(io.github.oppsgo.android.theme.ResourceResolver!);
+    method public boolean apply(io.github.oppsgo.android.theme.ResourceResolver!);
     method public void bind(android.util.AttributeSet?);
+    method public <T> void bind(@AttrRes int, io.github.oppsgo.android.theme.IViewBinding.AttrSetter<T>);
     method public <T> void bind(@AttrRes int, io.github.oppsgo.android.theme.IViewBinding.ResourceFactory<T>, io.github.oppsgo.android.theme.IViewBinding.AttrSetter<T>);
-    method public <T> void bind(@AttrRes int, io.github.oppsgo.android.theme.resource.ResourceRef<T>, io.github.oppsgo.android.theme.IViewBinding.AttrSetter<T>);
+    method public <T> void bind(io.github.oppsgo.android.theme.ThemeKey, io.github.oppsgo.android.theme.IViewBinding.AttrSetter<T>);
     method public <T> void bind(io.github.oppsgo.android.theme.ThemeKey, io.github.oppsgo.android.theme.IViewBinding.ResourceFactory<T>, io.github.oppsgo.android.theme.IViewBinding.AttrSetter<T>);
-    method public <T> void bind(io.github.oppsgo.android.theme.ThemeKey, io.github.oppsgo.android.theme.resource.ResourceRef<T>, io.github.oppsgo.android.theme.IViewBinding.AttrSetter<T>);
     method public android.view.View getView();
     method public boolean isEnabled();
-    method public void refresh();
+    method public default boolean isTemporary();
+    method public void notifyViewThemeUpdate();
+    method public boolean refresh();
     method public void set(@AttrRes int, io.github.oppsgo.android.theme.resource.ResourceRef<? extends java.lang.Object!>?);
     method public void set(io.github.oppsgo.android.theme.ThemeKey, io.github.oppsgo.android.theme.resource.ResourceRef<? extends java.lang.Object!>?);
     method public void setEnabled(boolean);
@@ -42,6 +44,7 @@ package io.github.oppsgo.android.theme {
     method public int getDimensionPixelSize(@DimenRes int);
     method public android.graphics.drawable.Drawable? getDrawable(@AnyRes int);
     method public android.content.res.Resources! getResources();
+    method public String! getThemeId();
     method public io.github.oppsgo.android.theme.ThemeViewCompat getViewCompat();
   }
 
@@ -64,9 +67,10 @@ package io.github.oppsgo.android.theme {
     ctor public ThemeDelegate(android.app.Activity);
     ctor public ThemeDelegate(android.app.Activity, android.view.LayoutInflater.Factory2?);
     method protected void attachViewBind(android.view.View?, android.util.AttributeSet?);
+    method protected io.github.oppsgo.android.theme.ThemeViewInflater createViewInflater();
     method public android.view.View? onCreateView(android.view.View?, String, android.content.Context, android.util.AttributeSet);
     method public android.view.View? onCreateView(String, android.content.Context, android.util.AttributeSet);
-    method protected android.view.View? tryCreateView(android.view.LayoutInflater, String, android.util.AttributeSet);
+    method protected android.view.View? tryCreateView(android.content.Context, String, android.util.AttributeSet);
   }
 
   public final class ThemeKey {
@@ -97,6 +101,7 @@ package io.github.oppsgo.android.theme {
     method public void installDayNight(android.app.Activity, android.view.LayoutInflater.Factory2?, boolean);
     method public void installDayNight(android.app.Activity, boolean);
     method public boolean isInstalled(android.content.Context?);
+    method public boolean isTemporary(android.view.View?);
     method public io.github.oppsgo.android.theme.IViewBinding of(android.view.View);
     method public <T extends io.github.oppsgo.android.theme.IViewBinding> T of(android.view.View, Class<T>);
     method public void refresh(android.content.Context?);
@@ -113,6 +118,12 @@ package io.github.oppsgo.android.theme {
     method public void setButtonTintList(android.widget.CompoundButton, android.content.res.ColorStateList?);
     method public void setCompoundDrawableTintList(android.widget.TextView, android.content.res.ColorStateList?);
     method public void setImageTintList(android.widget.ImageView, android.content.res.ColorStateList?);
+  }
+
+  public class ThemeViewInflater {
+    ctor public ThemeViewInflater();
+    method protected android.view.View? createCustomView(android.content.Context, String, android.util.AttributeSet);
+    method public final android.view.View? createView(android.content.Context, String, android.util.AttributeSet);
   }
 
 }
@@ -243,14 +254,14 @@ package io.github.oppsgo.android.theme.binding {
   public class ViewBinding implements io.github.oppsgo.android.theme.IViewBinding {
     ctor public ViewBinding(android.view.View);
     method public final void alias(@AttrRes int, @AttrRes int);
-    method public final void apply(io.github.oppsgo.android.theme.ResourceResolver!);
+    method public final boolean apply(io.github.oppsgo.android.theme.ResourceResolver!);
     method protected void applyDescendants(io.github.oppsgo.android.theme.ResourceResolver);
-    method protected void applySelf(io.github.oppsgo.android.theme.ResourceResolver);
+    method @CallSuper protected void applySelf(io.github.oppsgo.android.theme.ResourceResolver);
     method public void bind(android.util.AttributeSet?);
+    method public final <T> void bind(@AttrRes int, io.github.oppsgo.android.theme.IViewBinding.AttrSetter<T>);
     method public final <T> void bind(@AttrRes int, io.github.oppsgo.android.theme.IViewBinding.ResourceFactory<T>, io.github.oppsgo.android.theme.IViewBinding.AttrSetter<T>);
-    method public final <T> void bind(@AttrRes int, io.github.oppsgo.android.theme.resource.ResourceRef<T>, io.github.oppsgo.android.theme.IViewBinding.AttrSetter<T>);
+    method public final <T> void bind(io.github.oppsgo.android.theme.ThemeKey, io.github.oppsgo.android.theme.IViewBinding.AttrSetter<T>);
     method public final <T> void bind(io.github.oppsgo.android.theme.ThemeKey, io.github.oppsgo.android.theme.IViewBinding.ResourceFactory<T>, io.github.oppsgo.android.theme.IViewBinding.AttrSetter<T>);
-    method public final <T> void bind(io.github.oppsgo.android.theme.ThemeKey, io.github.oppsgo.android.theme.resource.ResourceRef<T>, io.github.oppsgo.android.theme.IViewBinding.AttrSetter<T>);
     method protected final void bindRaw(@AttrRes int, io.github.oppsgo.android.theme.IViewBinding.ResourceFactory<? extends java.lang.Object!>, io.github.oppsgo.android.theme.binding.ViewBinding.AttributeApplier);
     method protected final void bindSpecial(@AttrRes int, io.github.oppsgo.android.theme.IViewBinding.ResourceFactory<? extends java.lang.Object!>);
     method protected final io.github.oppsgo.android.theme.IViewBinding.ResourceFactory<java.lang.Object!> colorFactory();
@@ -258,9 +269,10 @@ package io.github.oppsgo.android.theme.binding {
     method protected final io.github.oppsgo.android.theme.resource.ResourceRef<? extends java.lang.Object!>? getAttrValue(@AttrRes int);
     method public android.view.View getView();
     method public boolean isEnabled();
+    method public void notifyViewThemeUpdate();
     method public void onAttached();
     method public void onDetached();
-    method public void refresh();
+    method public boolean refresh();
     method protected io.github.oppsgo.android.theme.resource.ResourceValue<android.content.res.ColorStateList!> resolveTint(io.github.oppsgo.android.theme.ResourceResolver, int);
     method protected io.github.oppsgo.android.theme.resource.ResourceValue<android.content.res.ColorStateList!> resolveTint(io.github.oppsgo.android.theme.ResourceResolver, io.github.oppsgo.android.theme.resource.ResourceRef<? extends java.lang.Object!>!);
     method protected final android.content.res.Resources resourceTable();
@@ -314,6 +326,7 @@ package io.github.oppsgo.android.theme.resolver {
     method public int getDimensionPixelSize(@DimenRes int);
     method public android.graphics.drawable.Drawable? getDrawable(@AnyRes int);
     method public android.content.res.Resources! getResources();
+    method public String! getThemeId();
     method public io.github.oppsgo.android.theme.ThemeViewCompat getViewCompat();
   }
 
@@ -328,10 +341,13 @@ package io.github.oppsgo.android.theme.resolver {
     method public static android.content.res.Configuration nightConfig(android.content.Context, boolean);
     method public static io.github.oppsgo.android.theme.resolver.DayNightResourceResolver of(android.content.Context, boolean);
     method public static android.content.Context wrapContext(android.content.Context, android.content.res.Configuration);
+    field public static final String THEME_ID_LIGHT = "light";
+    field public static final String THEME_ID_NIGHT = "night";
   }
 
   public class SkinPackageResolver implements io.github.oppsgo.android.theme.ResourceResolver {
     ctor public SkinPackageResolver(io.github.oppsgo.android.theme.ResourceResolver, android.content.res.Resources, String);
+    ctor public SkinPackageResolver(String!, io.github.oppsgo.android.theme.ResourceResolver!, android.content.res.Resources!, String!);
     method public void close();
     method public int getColor(@ColorRes int);
     method public android.content.res.ColorStateList? getColorStateList(@ColorRes int);
@@ -339,8 +355,10 @@ package io.github.oppsgo.android.theme.resolver {
     method public int getDimensionPixelSize(@DimenRes int);
     method public android.graphics.drawable.Drawable? getDrawable(@AnyRes int);
     method public android.content.res.Resources! getResources();
+    method public String! getThemeId();
     method public io.github.oppsgo.android.theme.ThemeViewCompat getViewCompat();
     method public static io.github.oppsgo.android.theme.resolver.SkinPackageResolver? load(io.github.oppsgo.android.theme.ResourceResolver, android.content.Context, String);
+    method public static io.github.oppsgo.android.theme.resolver.SkinPackageResolver? load(String, io.github.oppsgo.android.theme.ResourceResolver, android.content.Context, String);
   }
 
   public class ThemeViewCompatImpl implements io.github.oppsgo.android.theme.ThemeViewCompat {

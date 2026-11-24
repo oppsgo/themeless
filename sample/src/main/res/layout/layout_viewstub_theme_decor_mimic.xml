@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  模拟系统 decor 里带 android:theme 的 ViewStub（如 action_mode_bar_stub）。
+  ThemeDelegate.tryCreateView → LayoutInflater.createView(name, prefix, attrs)
+  在 API < 26（或未回填 mConstructorArgs 的厂商机）上会因 Context 为 null 崩在 ViewStub 构造。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/skin_card_bg"
+    android:padding="12dp">
+
+    <ViewStub
+        android:id="@+id/viewStubThemeCrash"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inflatedId="@+id/viewStubThemeCrashInflated"
+        android:layout="@layout/layout_viewstub_theme_inflated"
+        android:theme="?attr/actionBarTheme" />
+</FrameLayout>

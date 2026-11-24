@@ -27,16 +27,11 @@ import io.github.oppsgo.android.theme.binding.ViewBinding;
  * 实现 {@link LayoutInflater.Factory2} 是为了挂进 LayoutInflater，方便按 Context 找回这一份。
  * <p>
  * inflate 时：{@link ThemeManager#of} 挂临时 tag → {@code bind} → {@link ThemeManager#attach} 提升为正式（装钩子）。
+ * View 实例化交给 {@link ThemeViewInflater}（对应 AppCompat 的 {@code AppCompatViewInflater}）。
  */
 public class ThemeDelegate implements LayoutInflater.Factory2 {
 
     private static final String TAG = "ThemeDelegate";
-
-    private static final String[] VIEW_PREFIXES = {
-            "android.widget.",
-            "android.view.",
-            "android.webkit."
-    };
 
     @NonNull
     final Activity activity;
@@ -47,6 +42,9 @@ public class ThemeDelegate implements LayoutInflater.Factory2 {
      */
     @Nullable
     private final LayoutInflater.Factory2 viewFactory;
+
+    @NonNull
+    private final ThemeViewInflater viewInflater;
 
     @Nullable
     ResourceResolver resolver;
@@ -89,6 +87,16 @@ public class ThemeDelegate implements LayoutInflater.Factory2 {
     public ThemeDelegate(@NonNull Activity activity, @Nullable LayoutInflater.Factory2 viewFactory) {
         this.activity = activity;
         this.viewFactory = viewFactory;
+        this.viewInflater = createViewInflater();
+    }
+
+    /**
+     * 对应 AppCompatDelegate 里创建 {@code AppCompatViewInflater}。
+     * 子类可返回自定义 {@link ThemeViewInflater}。
+     */
+    @NonNull
+    protected ThemeViewInflater createViewInflater() {
+        return new ThemeViewInflater();
     }
 
     @Nullable
@@ -100,7 +108,8 @@ public class ThemeDelegate implements LayoutInflater.Factory2 {
             view = viewFactory.onCreateView(parent, name, context, attrs);
         }
         if (view == null) {
-            view = tryCreateView(LayoutInflater.from(context), name, attrs);
+            // 必须用 Factory 回调里的 context：带 android:theme 时可能是 ContextThemeWrapper。
+            view = tryCreateView(context, name, attrs);
         }
         attachViewBind(view, attrs);
         if (parent == null) {
@@ -187,22 +196,12 @@ public class ThemeDelegate implements LayoutInflater.Factory2 {
         return window == null ? null : window.peekDecorView();
     }
 
+    /**
+     * 用 Factory 传入的 {@code context} 创建系统 / 全限定名 View。
+     * 返回 null 表示本委托不认识该类，交给 LayoutInflater 默认路径。
+     */
     @Nullable
-    protected View tryCreateView(@NonNull LayoutInflater inflater, @NonNull String name, @NonNull AttributeSet attrs) {
-        try {
-            if (name.indexOf('.') == -1) {
-                for (String prefix : VIEW_PREFIXES) {
-                    try {
-                        return inflater.createView(name, prefix, attrs);
-                    } catch (ClassNotFoundException ignored) {
-                        // 继续尝试下一个系统 View 前缀。
-                    }
-                }
-                return null;
-            }
-            return inflater.createView(name, null, attrs);
-        } catch (ClassNotFoundException ignored) {
-            return null;
-        }
+    protected View tryCreateView(@NonNull Context context, @NonNull String name, @NonNull AttributeSet attrs) {
+        return viewInflater.createView(context, name, attrs);
     }
 }
