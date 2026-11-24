@@ -54,5 +54,10 @@
         <activity
             android:name=".demo.WebViewDayNightActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode" />
+        <activity
+            android:name=".demo.ViewStubThemeCrashActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
     </application>
 </manifest>

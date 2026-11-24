@@ -32,12 +32,14 @@ internal fun Activity.setupImmersiveTitleBar() {
         ?: findViewById(R.id.vp2StressRoot)
         ?: findViewById(R.id.vpStressRoot)
         ?: findViewById(R.id.webDayNightRoot)
+        ?: findViewById(R.id.viewStubCrashRoot)
         ?: return
     val titleBar = findViewById<View>(R.id.mainTitleBar)
         ?: findViewById(R.id.settingsTitleBar)
         ?: findViewById(R.id.themeTitleBar)
         ?: findViewById(R.id.vp2StressTitleBar)
         ?: findViewById(R.id.vpStressTitleBar)
+        ?: findViewById(R.id.viewStubCrashTitleBar)
         ?: findViewById(R.id.webDayNightTitleBar)
         ?: return
     val content = findViewById<View>(R.id.homeRoot)
@@ -46,6 +48,7 @@ internal fun Activity.setupImmersiveTitleBar() {
         ?: findViewById(R.id.vp2StressBody)
         ?: findViewById(R.id.vpStressBody)
         ?: findViewById(R.id.webDayNightBody)
+        ?: findViewById(R.id.viewStubCrashBody)
         ?: return
 
     // 记录初始 padding，避免多次 insets 叠加

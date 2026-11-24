@@ -22,6 +22,11 @@ metalava {
     enforceCheck.set(true)
 }
 
+// 单测需要可选 UI 库在运行时 classpath 上；继承 compileOnly，避免同一坐标声明两次。
+configurations.named("testImplementation") {
+    extendsFrom(configurations["compileOnly"])
+}
+
 dependencies {
     api(projects.core)
     // 不传递、不锁版本；AppCompat / RV / CardView / ViewPager2 / Material 为可选能力，只参与编译。
@@ -35,8 +40,4 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.junit)
     testRuntimeOnly(libs.junit.vintage.engine)
-    testImplementation(libs.androidx.recyclerview)
-    testImplementation(libs.androidx.cardview)
-    testImplementation(libs.androidx.viewpager2)
-    testImplementation(libs.androidx.material)
 }
