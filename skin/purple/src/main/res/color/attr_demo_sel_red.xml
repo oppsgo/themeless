@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 亮色下也要一眼能看出：常态浅紫，按下深紫（勿跟 accent 挤在同一明度） -->
+    <item android:state_pressed="true" android:color="#FF4C1D95" />
+    <item android:state_focused="true" android:color="#FF5B21B6" />
+    <item android:color="#FFC4B5FD" />
+</selector>

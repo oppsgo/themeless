@@ -3,6 +3,8 @@ package io.github.oppsgo.android.theme.resource;
 import android.content.res.ColorStateList;
 
 import androidx.annotation.AnyRes;
+import androidx.annotation.AttrRes;
+import androidx.annotation.ColorInt;
 import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -14,13 +16,26 @@ import io.github.oppsgo.android.theme.ResourceResolver;
  */
 public class ColorStateListRef extends ResourceRef<ColorStateList> {
 
-    protected ColorStateListRef(@ColorRes int resourceId, @Nullable ResourceProvider<ColorStateList> provider) {
-        super(resourceId, provider);
+    protected ColorStateListRef(
+            @ColorRes int resourceId,
+            @AttrRes int attrId,
+            @Nullable ResourceProvider<ColorStateList> provider
+    ) {
+        super(resourceId, attrId, provider);
     }
 
     @NonNull
     public static ColorStateListRef of(@ColorRes int resourceId) {
-        return new ColorStateListRef(resourceId, null);
+        return new ColorStateListRef(resourceId, ID_NULL, null);
+    }
+
+    /**
+     * 带 attr id：换主题时先按主题解析 {@code attrId}，解析不到再用 {@code resourceId}。
+     * 主题里直接写了颜色值时 {@code resourceId} 为 {@link #ID_NULL}，取值为单色 {@link ColorStateList}。
+     */
+    @NonNull
+    public static ColorStateListRef of(@ColorRes int resourceId, @AttrRes int attrId) {
+        return new ColorStateListRef(resourceId, attrId, null);
     }
 
     @NonNull
@@ -28,12 +43,12 @@ public class ColorStateListRef extends ResourceRef<ColorStateList> {
             @ColorRes int resourceId,
             @NonNull ResourceProvider<ColorStateList> provider
     ) {
-        return new ColorStateListRef(resourceId, provider);
+        return new ColorStateListRef(resourceId, ID_NULL, provider);
     }
 
     @NonNull
     public static ColorStateListRef of(@NonNull ResourceProvider<ColorStateList> provider) {
-        return new ColorStateListRef(ID_NULL, provider);
+        return new ColorStateListRef(ID_NULL, ID_NULL, provider);
     }
 
     /**
@@ -60,6 +75,12 @@ public class ColorStateListRef extends ResourceRef<ColorStateList> {
             }
             return ResourceValue.of(new ColorStateList(states, resolved));
         });
+    }
+
+    @Nullable
+    @Override
+    protected ColorStateList loadColorLiteral(@ColorInt int color) {
+        return ColorStateList.valueOf(color);
     }
 
     @Nullable

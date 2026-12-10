@@ -127,6 +127,8 @@ internal fun Activity.applyCustomTheme(persist: Boolean = false) {
         ThemeDemoPage.setDemoThemeMode(DemoThemeMode.CUSTOM, this)
     }
     if (syncActivityNightMode(dark = false)) return
+    // 叠 AttrBlue：demo_* 字面值 / 蓝资源跟宿主动态主题走
+    applyAttrDemoThemeOverlay(blue = true)
     val base = AppCompatDayNightResourceResolver.light(this)
     val mapped = MappedResourceResolver.skyBlue(base)
     val page = mapped.getColor(R.color.skin_page_bg)
@@ -145,6 +147,7 @@ internal fun Activity.applyThemeNight(dark: Boolean, persist: Boolean = false) {
         )
     }
     if (syncActivityNightMode(dark = dark)) return
+    applyAttrDemoThemeOverlay(blue = false)
     val resolver = AppCompatDayNightResourceResolver.of(this, dark)
     val page = resolver.getColor(R.color.skin_page_bg)
     val panel = resolver.getColor(R.color.skin_panel_bg)
@@ -159,6 +162,7 @@ internal fun Activity.applyThemeResources(persist: Boolean = false) {
         ThemeDemoPage.setDemoThemeMode(DemoThemeMode.FOLLOW_SYSTEM, this)
     }
     if (syncActivityNightMode(dark = null)) return
+    applyAttrDemoThemeOverlay(blue = false)
     val night = ThemeDemoPage.resolveFollowNight(this)
     val resolver = AppCompatDayNightResourceResolver.of(this, night)
     val page = resolver.getColor(R.color.skin_page_bg)
@@ -176,10 +180,24 @@ private const val SKIN_PACK_ASSET = "skin/themeless-skin-purple.apk"
  * 外部皮肤包（紫晶）：APK 与宿主同名的 skin_* 资源整体覆盖，含嵌套引用的 selector / vector。
  * 与顶部其它按钮一样只做临时预览，不写 prefs。
  */
-internal fun Activity.applySkinPackageTheme() {
-    if (syncActivityNightMode(dark = false)) return
+/**
+ * 紫晶皮肤包 + [Theme.Skin]。
+ * @param dark true 时用隔离 night Configuration，皮肤包走 values-night。
+ */
+internal fun Activity.applySkinPackageTheme(dark: Boolean = false) {
+    if (syncActivityNightMode(dark = dark)) return
+    // 宿主 Theme 先回到默认 demo_*；?attr 优先走皮肤包 Theme.Skin
+    applyAttrDemoThemeOverlay(blue = false)
+    val isolated = DayNightResourceResolver.isolated(this, dark)
+    val delegate = AppCompatDayNightResourceResolver.of(this, dark)
     val resolver = extractSkinPackage()?.let { apk ->
-        SkinPackageResolver.load(AppCompatDayNightResourceResolver.light(this), this, apk.absolutePath)
+        SkinPackageResolver.load(
+            "skin-purple",
+            delegate,
+            isolated,
+            apk.absolutePath,
+            SKIN_THEME_NAME,
+        )
     }
     if (resolver == null) {
         Log.w(DEMO_TAG, "skin package load failed: $SKIN_PACK_ASSET")
@@ -189,15 +207,34 @@ internal fun Activity.applySkinPackageTheme() {
     val page = resolver.getColor(R.color.skin_page_bg)
     val panel = resolver.getColor(R.color.skin_panel_bg)
     val card = resolver.getColor(R.color.skin_card_bg)
-    Log.i(DEMO_TAG, "apply skin-pack page=0x${page.hex()} panel=0x${panel.hex()}")
+    Log.i(
+        DEMO_TAG,
+        "apply skin-pack theme=$SKIN_THEME_NAME dark=$dark page=0x${page.hex()} panel=0x${panel.hex()}",
+    )
     ThemeManager.get().apply(this, resolver)
-    paintDemoSurfaces("skin-pack", page, panel, card)
+    paintDemoSurfaces(if (dark) "skin-pack-dark" else "skin-pack", page, panel, card)
 }
 
-/** 把 assets 里的皮肤包复制到可读路径；已存在则复用，失败返回 null。 */
+/** 皮肤包里的主题 style 名，与 skin/purple/.../themes.xml 一致。 */
+private const val SKIN_THEME_NAME = "Theme.Skin"
+
+/**
+ * 动态叠 / 收回 Attr Demo 主题：晴空蓝用 [R.style.Theme_Themeless_AttrBlue]，
+ * 其它模式 force 回 [R.style.Theme_Themeless] 里的 demo_* 默认值。
+ */
+private fun Activity.applyAttrDemoThemeOverlay(blue: Boolean) {
+    theme.applyStyle(
+        if (blue) R.style.Theme_Themeless_AttrBlue else R.style.Theme_Themeless,
+        true,
+    )
+}
+
+/**
+ * 把 assets 里的皮肤包复制到可读路径。
+ * 每次覆盖写入：debug 重装 / 热更 assets 后不能复用旧文件，否则会缺 Theme.Skin 与新资源。
+ */
 private fun Context.extractSkinPackage(): File? {
     val out = File(filesDir, SKIN_PACK_ASSET)
-    if (out.exists()) return out
     return try {
         out.parentFile?.mkdirs()
         assets.open(SKIN_PACK_ASSET).use { input ->

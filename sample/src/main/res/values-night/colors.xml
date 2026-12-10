@@ -9,4 +9,8 @@
     <color name="skin_divider">#FF57534E</color>
     <color name="skin_button_bg">#FFFBBF24</color>
     <color name="skin_button_text">#FF1C1917</color>
+
+    <color name="attr_demo_surface_host">#FF44403C</color>
+    <color name="attr_demo_text_host">#FFFDBA74</color>
+    <color name="attr_demo_literal_host">#FFFBBF24</color>
 </resources>

@@ -147,11 +147,16 @@ public interface IViewBinding {
     }
 
     /**
-     * 刷新时按资源 id 造 {@link ResourceRef}。
+     * 按资源 id 与 attr id 造 {@link ResourceRef}。
+     * <ul>
+     *   <li>{@code resourceId}：bind 时解析出的资源 id；主题里直接写了颜色值时为 {@link ResourceRef#ID_NULL}；</li>
+     *   <li>{@code attrId}：布局或代码里写的 {@code ?attr/xxx} 的 attr id，没有则为 {@link ResourceRef#ID_NULL}。</li>
+     * </ul>
+     * 两者不会同时为 {@link ResourceRef#ID_NULL}。可直接用 {@code ColorRef::of}、{@code DrawableRef::of} 等方法引用。
      */
     @FunctionalInterface
     interface ResourceFactory<T> {
         @Nullable
-        ResourceRef<? extends T> create(int resourceId);
+        ResourceRef<? extends T> create(int resourceId, int attrId);
     }
 }

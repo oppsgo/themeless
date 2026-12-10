@@ -41,6 +41,41 @@
     <string name="demo_tab_list">列表</string>
     <string name="demo_tab_extras">其它</string>
     <string name="demo_tab_overlays">浮层</string>
+
+    <string name="main_entry_attr_theme_title">\?attr 主题重解析</string>
+    <string name="attr_theme_demo_title">\?attr 主题重解析</string>
+    <string name="attr_theme_demo_subtitle">先选皮肤，再选亮 / 暗</string>
+    <string name="attr_theme_demo_selection_format">当前：%1$s · %2$s</string>
+    <string name="attr_theme_skin_label">皮肤（有亮暗成套）</string>
+    <string name="attr_theme_skin_host">默认</string>
+    <string name="attr_theme_day_night_label">亮 / 暗</string>
+    <string name="demo_attr_hint">布局 / style / 代码里的 \?attr/demo_*。默认偏橙，紫晶走 Theme.Skin；暗色走 values-night。选中芯片为实心强调色，未选为描边。</string>
+    <string name="demo_attr_surface_label">1. demo_surface + demo_text（皮肤可换成独有色）</string>
+    <string name="demo_attr_surface_sample">表面色 / 文字色来自主题 attr</string>
+    <string name="demo_attr_literal_label">2. demo_literal（主题里直接写 #颜色 / 色资源）</string>
+    <string name="demo_attr_literal_sample">字面值或色资源，换主题应整块变色</string>
+    <string name="demo_attr_style_label">3. style 里写 \?attr（AttrDemoPanel）</string>
+    <string name="demo_attr_style_sample">背景 / 字色写在 style item 里，inflate 仍应记下 attr</string>
+    <string name="demo_attr_selector_label">4. demo_text_selector（同名 selector，按名映射）</string>
+    <string name="demo_attr_selector_sample">点按这里：字色应从浅变深（亮暗都明显）</string>
+    <string name="demo_attr_drawable_label">5. demo_bg_drawable + demo_icon（同名 drawable）</string>
+    <string name="demo_attr_drawable_sample">形状与图标跟主题 attr</string>
+    <string name="demo_attr_image_tint_label">6. ImageView tint=\?attr/demo_tint</string>
+    <string name="demo_attr_image_tint_sample">固定 src，着色跟 demo_tint</string>
+    <string name="demo_attr_bg_tint_label">7. backgroundTint=\?attr/demo_tint</string>
+    <string name="demo_attr_stroke_label">8. demo_stroke 描边框 + 内层 surface</string>
+    <string name="demo_attr_stroke_sample">外框 stroke / 内芯 surface+text</string>
+    <string name="demo_attr_cta_label">9. CTA Button（style 里 button_bg / button_text）</string>
+    <string name="demo_attr_cta_sample">跟肤按钮</string>
+    <string name="demo_attr_progress_label">10. ProgressBar / SeekBar tint=\?attr/demo_tint</string>
+    <string name="demo_attr_compound_label">11. CheckBox / SwitchCompat tint=\?attr</string>
+    <string name="demo_attr_checkbox_sample">CheckBox buttonTint</string>
+    <string name="demo_attr_switch_sample">SwitchCompat thumb / track</string>
+    <string name="demo_attr_color_theme_label">12. 已有 color_theme / color_theme_secondary</string>
+    <string name="demo_attr_color_theme_sample">宿主主题里的 accent / text_primary</string>
+    <string name="demo_attr_icon_cd">主题图标</string>
+    <string name="demo_attr_code_label">13. 代码 setBackgroundAttr / DrawableRef.of(attr)</string>
+    <string name="demo_attr_code_sample">不经布局 \?attr，代码登记同样跟肤</string>
     <string name="demo_list_sub_rv">RecyclerView</string>
     <string name="demo_list_sub_lv">ListView</string>
     <string name="demo_list_sub_gv">GridView</string>

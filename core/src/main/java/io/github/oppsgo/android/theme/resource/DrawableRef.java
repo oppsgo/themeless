@@ -2,10 +2,13 @@ package io.github.oppsgo.android.theme.resource;
 
 import android.content.res.ColorStateList;
 import android.graphics.PorterDuff;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 
 import androidx.annotation.AnyRes;
+import androidx.annotation.AttrRes;
+import androidx.annotation.ColorInt;
 import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
@@ -19,10 +22,14 @@ import io.github.oppsgo.android.theme.ResourceResolver;
 public class DrawableRef extends ResourceRef<Drawable> {
 
     /** 显式空 Drawable：provide 恒为「有值但值为 null」，用于清除已跟踪的 drawable。 */
-    private static final DrawableRef NONE = new DrawableRef(ID_NULL, resolver -> ResourceValue.of(null));
+    private static final DrawableRef NONE = new DrawableRef(ID_NULL, ID_NULL, resolver -> ResourceValue.of(null));
 
-    protected DrawableRef(@DrawableRes int resourceId, @Nullable ResourceProvider<Drawable> provider) {
-        super(resourceId, provider);
+    protected DrawableRef(
+            @DrawableRes int resourceId,
+            @AttrRes int attrId,
+            @Nullable ResourceProvider<Drawable> provider
+    ) {
+        super(resourceId, attrId, provider);
     }
 
     /**
@@ -36,17 +43,26 @@ public class DrawableRef extends ResourceRef<Drawable> {
 
     @NonNull
     public static DrawableRef of(@DrawableRes int resourceId) {
-        return new DrawableRef(resourceId, null);
+        return new DrawableRef(resourceId, ID_NULL, null);
+    }
+
+    /**
+     * 带 attr id：换主题时先按主题解析 {@code attrId}，解析不到再用 {@code resourceId}。
+     * 主题里直接写了颜色值时 {@code resourceId} 为 {@link #ID_NULL}，取值为 {@link ColorDrawable}。
+     */
+    @NonNull
+    public static DrawableRef of(@DrawableRes int resourceId, @AttrRes int attrId) {
+        return new DrawableRef(resourceId, attrId, null);
     }
 
     @NonNull
     public static DrawableRef of(@DrawableRes int resourceId, @NonNull ResourceProvider<Drawable> provider) {
-        return new DrawableRef(resourceId, provider);
+        return new DrawableRef(resourceId, ID_NULL, provider);
     }
 
     @NonNull
     public static DrawableRef of(@NonNull ResourceProvider<Drawable> provider) {
-        return new DrawableRef(ID_NULL, provider);
+        return new DrawableRef(ID_NULL, ID_NULL, provider);
     }
 
     /**
@@ -63,7 +79,7 @@ public class DrawableRef extends ResourceRef<Drawable> {
      */
     @NonNull
     public static DrawableRef tinted(@DrawableRes int drawableId, @ColorRes int colorId, @NonNull PorterDuff.Mode mode) {
-        return new DrawableRef(drawableId, resolver -> {
+        return new DrawableRef(drawableId, ID_NULL, resolver -> {
             Drawable drawable = resolver.getDrawable(drawableId);
             if (drawable == null) {
                 return ResourceValue.empty();
@@ -84,6 +100,12 @@ public class DrawableRef extends ResourceRef<Drawable> {
     @SuppressWarnings("deprecation")
     private static void setColorFilterCompat(@NonNull Drawable drawable, int color, @NonNull PorterDuff.Mode mode) {
         drawable.setColorFilter(color, mode);
+    }
+
+    @Nullable
+    @Override
+    protected Drawable loadColorLiteral(@ColorInt int color) {
+        return new ColorDrawable(color);
     }
 
     @Nullable

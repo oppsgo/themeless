@@ -11,6 +11,7 @@ import android.widget.ImageButton
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import io.github.oppsgo.android.theme.ThemeManager
+import io.github.oppsgo.themeless.demo.AttrThemeDemoActivity
 import io.github.oppsgo.themeless.demo.DemoThemeMode
 import io.github.oppsgo.themeless.demo.ThemeAppCompatDemoActivity
 import io.github.oppsgo.themeless.demo.ThemeDemoActivity
@@ -73,6 +74,9 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnOpenViewStubThemeCrash).setOnClickListener {
             startActivity(Intent(this, ViewStubThemeCrashActivity::class.java))
+        }
+        findViewById<Button>(R.id.btnOpenAttrThemeDemo).setOnClickListener {
+            startActivity(Intent(this, AttrThemeDemoActivity::class.java))
         }
 
         restoreDemoTheme()

@@ -10,6 +10,11 @@
     <color name="skin_button_bg">#FFEA580C</color>
     <color name="skin_button_text">#FFFFFFFF</color>
 
+    <!-- Attr Demo 宿主默认：与紫晶 Theme.Skin 独有色反差大；暗色见 values-night -->
+    <color name="attr_demo_surface_host">#FFFFEDD5</color>
+    <color name="attr_demo_text_host">#FF9A3412</color>
+    <color name="attr_demo_literal_host">#FFEA580C</color>
+
     <!-- 自定义「晴空蓝」主题覆盖色 -->
     <color name="skin_page_bg_blue">#FFE0F2FE</color>
     <color name="skin_panel_bg_blue">#FFBAE6FD</color>

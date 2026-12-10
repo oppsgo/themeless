@@ -40,7 +40,9 @@ public class ContextResourceResolver implements ResourceResolver {
         return context;
     }
 
-    Resources.Theme getTheme() {
+    @Nullable
+    @Override
+    public Resources.Theme getTheme() {
         return context.getTheme();
     }
 

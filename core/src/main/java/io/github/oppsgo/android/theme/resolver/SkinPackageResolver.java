@@ -10,8 +10,10 @@ import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.util.SparseIntArray;
+import android.util.TypedValue;
 
 import androidx.annotation.AnyRes;
+import androidx.annotation.AttrRes;
 import androidx.annotation.ColorRes;
 import androidx.annotation.DimenRes;
 import androidx.annotation.NonNull;
@@ -42,9 +44,22 @@ public class SkinPackageResolver implements ResourceResolver {
     private final String themeId;
 
     /**
+     * 皮肤包里的主题（由 {@code skinThemeName} 指定的 style 建出）；没有则为 null，
+     * {@code ?attr} 只按 delegate 的主题解析。
+     */
+    @Nullable
+    private final Resources.Theme skinTheme;
+
+    /**
      * 宿主 id → 皮肤 id 的缓存；{@link ResourceRef#ID_NULL} 表示皮肤包没有该资源，回退 delegate。
+     * attr 也走这里（type 为 {@code attr}）。
      */
     private final SparseIntArray idCache = new SparseIntArray();
+
+    /**
+     * 皮肤 id → 宿主 id 的缓存；{@link ResourceRef#ID_NULL} 表示宿主没有同名资源。
+     */
+    private final SparseIntArray hostIdCache = new SparseIntArray();
 
     public SkinPackageResolver(
             @NonNull ResourceResolver delegate,
@@ -55,10 +70,44 @@ public class SkinPackageResolver implements ResourceResolver {
     }
 
     public SkinPackageResolver(String themeId, ResourceResolver delegate, Resources skinResources, String skinPackage) {
+        this(themeId, delegate, skinResources, skinPackage, null);
+    }
+
+    /**
+     * @param skinThemeName 皮肤包里的主题 style 名（如 {@code "Theme.Skin"}）；为 null 或皮肤包里找不到时，
+     *                      {@code ?attr} 只按 delegate 的主题解析。
+     */
+    public SkinPackageResolver(
+            @NonNull String themeId,
+            @NonNull ResourceResolver delegate,
+            @NonNull Resources skinResources,
+            @NonNull String skinPackage,
+            @Nullable String skinThemeName
+    ) {
         this.delegate = delegate;
         this.skinResources = skinResources;
         this.skinPackage = skinPackage;
         this.themeId = themeId;
+        this.skinTheme = createSkinTheme(skinResources, skinPackage, skinThemeName);
+    }
+
+    @SuppressLint("DiscouragedApi") // style 名由调用方约定，只能按名查
+    @Nullable
+    private static Resources.Theme createSkinTheme(
+            @NonNull Resources skinResources,
+            @NonNull String skinPackage,
+            @Nullable String skinThemeName
+    ) {
+        if (skinThemeName == null || skinThemeName.isEmpty()) {
+            return null;
+        }
+        int styleId = skinResources.getIdentifier(skinThemeName, "style", skinPackage);
+        if (styleId == ResourceRef.ID_NULL) {
+            return null;
+        }
+        Resources.Theme theme = skinResources.newTheme();
+        theme.applyStyle(styleId, true);
+        return theme;
     }
 
     /**
@@ -71,7 +120,7 @@ public class SkinPackageResolver implements ResourceResolver {
             @NonNull Context context,
             @NonNull String apkPath
     ) {
-        return load("", delegate, context, apkPath);
+        return load("", delegate, context, apkPath, null);
     }
 
     /**
@@ -83,6 +132,24 @@ public class SkinPackageResolver implements ResourceResolver {
             @NonNull ResourceResolver delegate,
             @NonNull Context context,
             @NonNull String apkPath
+    ) {
+        return load(themeId, delegate, context, apkPath, null);
+    }
+
+    /**
+     * 同 {@link #load(String, ResourceResolver, Context, String)}，另指定皮肤包里的主题 style 名。
+     * 皮肤主题里定义了的 {@code ?attr} 优先按它解析，没定义的回退 delegate 的主题。
+     * <p>
+     * 皮肤包要声明与宿主同名的 attr（{@code <attr name="xxx" />}），并提供该 style。
+     * {@code context} 的 Configuration 决定皮肤包 Resources 选 values 还是 values-night。
+     */
+    @Nullable
+    public static SkinPackageResolver load(
+            @NonNull String themeId,
+            @NonNull ResourceResolver delegate,
+            @NonNull Context context,
+            @NonNull String apkPath,
+            @Nullable String skinThemeName
     ) {
         PackageInfo info = getPackageArchiveInfo(context.getPackageManager(), apkPath);
         if (info == null) {
@@ -100,7 +167,7 @@ public class SkinPackageResolver implements ResourceResolver {
                 return null;
             }
             Resources skin = createSkinResources(assets, context.getResources());
-            return new SkinPackageResolver(themeId, delegate, skin, info.packageName);
+            return new SkinPackageResolver(themeId, delegate, skin, info.packageName, skinThemeName);
         } catch (Exception e) {
             // minSdk 16 没有 ReflectiveOperationException（API 19），只能宽接：反射建 Resources 失败即降级。
             return null;
@@ -164,6 +231,71 @@ public class SkinPackageResolver implements ResourceResolver {
         return delegate.getResources();
     }
 
+    /**
+     * 宿主 id 空间的主题，即 delegate 的主题。皮肤主题的 id 与宿主不通用，不从这里暴露；
+     * 解析 {@code ?attr} 请用 {@link #resolveAttribute}。
+     */
+    @Nullable
+    @Override
+    public Resources.Theme getTheme() {
+        return delegate.getTheme();
+    }
+
+    /**
+     * 先按皮肤主题解析，结果换回宿主 id；皮肤主题没定义该 attr 时回退 delegate 的主题。
+     * <ol>
+     *   <li>宿主 attr id 按名换成皮肤 attr id；{@code android:} 系统 attr 不走皮肤主题；</li>
+     *   <li>皮肤主题解析出皮肤资源 id，再按名换回宿主资源 id，后续 {@link #getColor} 等照常按名映射回皮肤包；</li>
+     *   <li>主题里直接写的颜色值没有资源 id，原样返回；皮肤包独有、宿主没有同名的颜色资源，
+     *       去掉资源 id 按颜色值返回；其余换不回宿主 id 的，回退 delegate。</li>
+     * </ol>
+     */
+    @Override
+    public boolean resolveAttribute(@AttrRes int attrId, @NonNull TypedValue out) {
+        if (skinTheme != null && resolveSkinAttribute(attrId, out)) {
+            return true;
+        }
+        return delegate.resolveAttribute(attrId, out);
+    }
+
+    private boolean resolveSkinAttribute(@AttrRes int attrId, @NonNull TypedValue out) {
+        Resources.Theme theme = skinTheme;
+        if (theme == null) {
+            return false;
+        }
+        // 只处理应用自己的 attr：系统 attr（android:xxx）拿不到宿主包名来反查，交给 delegate
+        if (isFrameworkId(attrId)) {
+            return false;
+        }
+        int skinAttr = skinIdOf(attrId);
+        if (skinAttr == ResourceRef.ID_NULL || !theme.resolveAttribute(skinAttr, out, true)) {
+            return false;
+        }
+        if (out.resourceId == ResourceRef.ID_NULL) {
+            // 主题里直接写的值（如 #FFFFFF）
+            return true;
+        }
+        // 宿主资源包名即宿主 attr 所在的包
+        int hostId = hostIdOf(out.resourceId, delegate.getResources().getResourcePackageName(attrId));
+        if (hostId != ResourceRef.ID_NULL) {
+            out.resourceId = hostId;
+            return true;
+        }
+        if (out.type >= TypedValue.TYPE_FIRST_COLOR_INT && out.type <= TypedValue.TYPE_LAST_COLOR_INT) {
+            // 皮肤包独有的颜色：值已在 data 里（按皮肤 Resources 的 uiMode 解析），按字面值用
+            out.resourceId = ResourceRef.ID_NULL;
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * {@code android:} 系统资源（包 id 0x01）在宿主和皮肤包里 id 相同。
+     */
+    private static boolean isFrameworkId(@AnyRes int id) {
+        return (id >>> 24) == 0x01;
+    }
+
     @NonNull
     @Override
     public ThemeViewCompat getViewCompat() {
@@ -176,6 +308,7 @@ public class SkinPackageResolver implements ResourceResolver {
      */
     public void close() {
         idCache.clear();
+        hostIdCache.clear();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
                 skinResources.getAssets().close();
@@ -202,6 +335,33 @@ public class SkinPackageResolver implements ResourceResolver {
                 skinPackage);
         idCache.put(id, skinId);
         return skinId;
+    }
+
+    /**
+     * 皮肤 id 查宿主同名同类型的 id（与 {@link #skinIdOf} 反向）；宿主没有返回 {@link ResourceRef#ID_NULL}。
+     * 系统资源原样返回。
+     */
+    @SuppressLint("DiscouragedApi") // 同 skinIdOf：按名反向映射，结果已缓存。
+    @AnyRes
+    private int hostIdOf(@AnyRes int skinId, @NonNull String hostPackage) {
+        if (isFrameworkId(skinId)) {
+            return skinId;
+        }
+        int cached = hostIdCache.get(skinId, -1);
+        if (cached != -1) {
+            return cached;
+        }
+        int hostId;
+        try {
+            hostId = delegate.getResources().getIdentifier(
+                    skinResources.getResourceEntryName(skinId),
+                    skinResources.getResourceTypeName(skinId),
+                    hostPackage);
+        } catch (Resources.NotFoundException ignored) {
+            hostId = ResourceRef.ID_NULL;
+        }
+        hostIdCache.put(skinId, hostId);
+        return hostId;
     }
 
     // ---- 皮肤包资源读取（theme 传 null：皮肤值是自包含的） ----

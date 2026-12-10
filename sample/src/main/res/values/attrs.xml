@@ -3,4 +3,16 @@
     <!-- Demo：验证布局写 ?attr/xxx 时 Binding / inflate 是否正常 -->
     <attr name="color_theme" format="color|reference" />
     <attr name="color_theme_secondary" format="color|reference" />
+
+    <!-- Attr 跟肤场景：换主题 / 皮肤包 Theme.Skin 时按新主题重新解析 -->
+    <attr name="demo_surface" format="color|reference" />
+    <attr name="demo_text" format="color|reference" />
+    <attr name="demo_literal" format="color|reference" />
+    <attr name="demo_text_selector" format="color|reference" />
+    <attr name="demo_bg_drawable" format="reference" />
+    <attr name="demo_icon" format="reference" />
+    <attr name="demo_tint" format="color|reference" />
+    <attr name="demo_stroke" format="color|reference" />
+    <attr name="demo_button_bg" format="color|reference" />
+    <attr name="demo_button_text" format="color|reference" />
 </resources>

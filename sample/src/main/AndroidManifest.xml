@@ -59,5 +59,10 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".demo.AttrThemeDemoActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
     </application>
 </manifest>

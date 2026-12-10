@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Skin" parent="">
+        <!-- 皮肤包独有的颜色（宿主没有同名）：按颜色值取，仍随皮肤包的 values-night 变 -->
+        <item name="demo_surface">@color/skin_theme_surface</item>
+        <item name="demo_text">@color/skin_theme_text</item>
+        <!-- 主题里直接写颜色值：宿主「写死 #颜色」的那两项也会被皮肤主题换掉 -->
+        <item name="demo_literal">#FFA855F7</item>
+        <!-- 宿主有同名资源：换回宿主 id，再按名映射回皮肤包 -->
+        <item name="demo_text_selector">@color/attr_demo_sel_red</item>
+        <item name="demo_bg_drawable">@drawable/attr_demo_shape_red</item>
+        <item name="demo_icon">@drawable/attr_demo_icon_red</item>
+        <item name="demo_tint">@color/skin_accent</item>
+        <item name="demo_stroke">@color/skin_divider</item>
+        <item name="demo_button_bg">@color/skin_button_bg</item>
+        <item name="demo_button_text">@color/skin_button_text</item>
+    </style>
+</resources>

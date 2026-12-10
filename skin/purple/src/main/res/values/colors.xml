@@ -10,4 +10,9 @@
     <color name="skin_divider">#FFDDD6FE</color>
     <color name="skin_button_bg">#FF7C3AED</color>
     <color name="skin_button_text">#FFFFFFFF</color>
+
+    <!-- 皮肤包独有（宿主无同名）：Theme.Skin 的 demo_surface / demo_text -->
+    <color name="skin_theme_surface">#FFEDE9FE</color>
+    <color name="skin_theme_text">#FF5B21B6</color>
 </resources>
+

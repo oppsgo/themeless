@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 须与宿主同名，皮肤 Theme.Skin 才能定义这些 attr -->
+    <attr name="demo_surface" format="color|reference" />
+    <attr name="demo_text" format="color|reference" />
+    <attr name="demo_literal" format="color|reference" />
+    <attr name="demo_text_selector" format="color|reference" />
+    <attr name="demo_bg_drawable" format="reference" />
+    <attr name="demo_icon" format="reference" />
+    <attr name="demo_tint" format="color|reference" />
+    <attr name="demo_stroke" format="color|reference" />
+    <attr name="demo_button_bg" format="color|reference" />
+    <attr name="demo_button_text" format="color|reference" />
+</resources>

@@ -3,8 +3,10 @@ package io.github.oppsgo.android.theme;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
+import android.util.TypedValue;
 
 import androidx.annotation.AnyRes;
+import androidx.annotation.AttrRes;
 import androidx.annotation.ColorRes;
 import androidx.annotation.DimenRes;
 import androidx.annotation.NonNull;
@@ -38,6 +40,24 @@ public interface ResourceResolver {
     int getDimensionPixelSize(@DimenRes int id);
 
     Resources getResources();
+
+    /**
+     * 当前主题（宿主资源 id 空间）。返回 null 表示没有主题，带 attr 的引用回退按 bind 时的资源 id 取值。
+     * 解析 {@code ?attr} 请用 {@link #resolveAttribute}，实现类可在那里接入自己的主题（如皮肤包主题）。
+     */
+    @Nullable
+    Resources.Theme getTheme();
+
+    /**
+     * 解析 {@code ?attr}，结果写入 {@code out}，{@code out.resourceId} 须是宿主资源 id
+     * （或 {@code 0}，表示主题里直接写的值，如颜色）。默认用 {@link #getTheme()} 解析。
+     *
+     * @return 解析成功返回 true；没有主题或主题里没定义该 attr 返回 false
+     */
+    default boolean resolveAttribute(@AttrRes int attrId, @NonNull TypedValue out) {
+        Resources.Theme theme = getTheme();
+        return theme != null && theme.resolveAttribute(attrId, out, true);
+    }
 
     @NonNull
     ThemeViewCompat getViewCompat();

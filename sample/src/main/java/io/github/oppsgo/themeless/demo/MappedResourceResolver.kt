@@ -43,6 +43,8 @@ class MappedResourceResolver(
 
     override fun getResources(): Resources = delegate.getResources()
 
+    override fun getTheme(): Resources.Theme? = delegate.theme
+
     override fun getViewCompat(): ThemeViewCompat = delegate.viewCompat
 
     override fun getThemeId(): String = delegate.themeId

@@ -13,6 +13,47 @@
         <item name="color_theme_secondary">@color/skin_text_primary</item>
         <item name="android:buttonStyle">@style/Widget.Themeless.Button</item>
         <item name="buttonStyle">@style/Widget.Themeless.Button</item>
+
+        <!-- Attr 跟肤默认值：与紫晶 Theme.Skin 反差大（橙暖 vs 紫）；亮暗靠 @color 的 values-night -->
+        <item name="demo_surface">@color/attr_demo_surface_host</item>
+        <item name="demo_text">@color/attr_demo_text_host</item>
+        <item name="demo_literal">@color/attr_demo_literal_host</item>
+        <item name="demo_text_selector">@color/attr_demo_sel_red</item>
+        <item name="demo_bg_drawable">@drawable/attr_demo_shape_red</item>
+        <item name="demo_icon">@drawable/attr_demo_icon_red</item>
+        <item name="demo_tint">@color/attr_demo_literal_host</item>
+        <item name="demo_stroke">@color/skin_divider</item>
+        <item name="demo_button_bg">@color/attr_demo_literal_host</item>
+        <item name="demo_button_text">@android:color/white</item>
+    </style>
+
+    <!-- 晴空蓝（仅主题演示页临时预览；无 values-night，Attr 页不提供） -->
+    <style name="Theme.Themeless.AttrBlue">
+        <item name="demo_surface">@color/skin_card_bg_blue</item>
+        <item name="demo_text">@color/skin_text_primary_blue</item>
+        <item name="demo_literal">@color/skin_accent_blue</item>
+        <item name="demo_text_selector">@color/attr_demo_sel_blue</item>
+        <item name="demo_bg_drawable">@drawable/attr_demo_shape_blue</item>
+        <item name="demo_icon">@drawable/attr_demo_icon_blue</item>
+        <item name="demo_tint">@color/skin_accent_blue</item>
+        <item name="demo_stroke">@color/skin_divider_blue</item>
+        <item name="demo_button_bg">@color/skin_button_bg_blue</item>
+        <item name="demo_button_text">@color/skin_button_text_blue</item>
+    </style>
+
+    <!-- style 里写 ?attr：inflate 时仍应记下 attr id -->
+    <style name="AttrDemoPanel">
+        <item name="android:background">?attr/demo_surface</item>
+        <item name="android:textColor">?attr/demo_text</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="AttrDemoCta" parent="Widget.Themeless.Button">
+        <item name="android:background">?attr/demo_button_bg</item>
+        <item name="android:textColor">?attr/demo_button_text</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:backgroundTint">@null</item>
     </style>
 
     <style name="Widget.Themeless.Button" parent="Widget.AppCompat.Button">

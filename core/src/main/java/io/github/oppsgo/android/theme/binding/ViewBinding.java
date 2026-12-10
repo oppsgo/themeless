@@ -7,6 +7,7 @@ import android.content.res.TypedArray;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.util.SparseIntArray;
+import android.util.TypedValue;
 import android.view.View;
 
 import androidx.annotation.AnyRes;
@@ -16,6 +17,7 @@ import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -90,7 +92,7 @@ public class ViewBinding implements IViewBinding {
 
     public ViewBinding(@NonNull View view) {
         this.view = view;
-        bindRaw(ATTR_BACKGROUND, resourceId -> ResourceRef.fromColorOrDrawable(resourceTable(), resourceId), this::applyBackground);
+        bindRaw(ATTR_BACKGROUND, colorOrDrawableFactory(), this::applyBackground);
         bindRaw(ATTR_BACKGROUND_TINT, colorFactory(), this::applyBackgroundTint);
     }
 
@@ -150,11 +152,20 @@ public class ViewBinding implements IViewBinding {
     /**
      * 通用颜色 {@link IViewBinding.ResourceFactory}：按当前资源表判定类型，
      * 造 {@link ColorRef} 或 {@link ColorStateListRef}。各 Binding 的颜色 / tint 登记
-     * 统一用它，替代逐个书写的 {@code resourceId -> ResourceRef.fromColor(...)}。
+     * 统一用它，替代逐个书写的 {@code (resourceId, attrId) -> ResourceRef.fromColor(...)}。
      */
     @NonNull
     protected final IViewBinding.ResourceFactory<Object> colorFactory() {
-        return resourceId -> ResourceRef.fromColor(resourceTable(), resourceId);
+        return (resourceId, attrId) -> ResourceRef.fromColor(resourceTable(), resourceId, attrId);
+    }
+
+    /**
+     * 颜色或图片都可的 {@link IViewBinding.ResourceFactory}（如 {@code background}）：
+     * 按当前资源表判定类型，造 {@link ColorRef} 或 {@link DrawableRef}。
+     */
+    @NonNull
+    protected final IViewBinding.ResourceFactory<Object> colorOrDrawableFactory() {
+        return (resourceId, attrId) -> ResourceRef.fromColorOrDrawable(resourceTable(), resourceId, attrId);
     }
 
     /**
@@ -226,24 +237,66 @@ public class ViewBinding implements IViewBinding {
             if (enabledIndex >= 0 && ta.hasValue(enabledIndex)) {
                 setEnabled(ta.getBoolean(enabledIndex, true));
             }
-            readXmlAttrs(ta, xmlAttrs, false);
-            readXmlAttrs(ta, xmlAttrs, true);
+            // 空 theme 解析不了 ?attr，TypedArray 会保留 attr 自己的 id（含 style="@style/xxx" 里写的）。
+            try (TypedArray rawTa = emptyTheme(view.getResources()).obtainStyledAttributes(set, xmlAttrs, 0, 0)) {
+                readXmlAttrs(ta, rawTa, xmlAttrs, false);
+                readXmlAttrs(ta, rawTa, xmlAttrs, true);
+            }
         }
     }
 
     /**
      * 第一遍读平台 attr，第二遍只读别名（别名覆盖）。只填带 factory 的登记。
      */
-    private void readXmlAttrs(@NonNull TypedArray ta, @NonNull int[] xmlAttrs, boolean aliasesOnly) {
+    private void readXmlAttrs(
+            @NonNull TypedArray ta,
+            @NonNull TypedArray rawTa,
+            @NonNull int[] xmlAttrs,
+            boolean aliasesOnly
+    ) {
         for (int i = 0; i < xmlAttrs.length; i++) {
             int raw = xmlAttrs[i];
             if ((aliases.indexOfKey(raw) >= 0) != aliasesOnly) continue;
+            // ta 用 View 自己的 theme 解析：布局写 ?attr/xxx 时，这里已是解析后的资源 id
+            // （如 @color/a）；若 attr 在主题里直接写了 #颜色，则没有资源 id，得到 0。
             int resId = ta.getResourceId(i, ResourceRef.ID_NULL);
-            ViewAttr attr = resId == ResourceRef.ID_NULL ? null : findAttr(raw);
-            if (attr != null && attr.factory != null) {
-                attr.ref = normalize(attr.factory.create(resId));
-            }
+            // rawTa 用空 theme 读，?attr 解析不了，会原样保留成 TYPE_ATTRIBUTE，
+            // 此时 data 就是 attr id（即布局里写的 ?attr/xxx 的 id）；不是 ?attr 则为 0。
+            TypedValue rawValue = rawTa.peekValue(i);
+            int themeAttr = rawValue != null && rawValue.type == TypedValue.TYPE_ATTRIBUTE
+                    ? rawValue.data : ResourceRef.ID_NULL;
+            // 既没资源 id、也不是 ?attr：布局没写这个属性，跳过
+            if (resId == ResourceRef.ID_NULL && themeAttr == ResourceRef.ID_NULL) continue;
+            ViewAttr attr = findAttr(raw);
+            if (attr == null || attr.factory == null) continue;
+            // 类型由属性自己的 factory 决定（纯色 / selector / drawable）。
+            // 只有 attr、没有资源 id（主题里直接写 #颜色）时，也交给 factory：如 src 得到 DrawableRef，
+            // 刷新时按 ColorDrawable 取值。换主题时 ResourceRef.provide 先按新主题解析 attr，解析不到再回退 resId。
+            attr.ref = normalize(attr.factory.create(resId, themeAttr));
         }
+    }
+
+    /**
+     * 读原始 {@code ?attr} 用的空 theme，按 {@link Resources} 只缓存一份（{@code newTheme()} 会新建 native 对象）。
+     * 用弱引用避免长期持有页面 Resources；主线程专用，无锁。
+     * <p>
+     * 不调 {@code Theme.getResources()}（API 23+）；另存 Resources 弱引用做身份比对。
+     */
+    @Nullable
+    private static WeakReference<Resources> emptyThemeResources;
+    @Nullable
+    private static WeakReference<Resources.Theme> emptyThemeCache;
+
+    @NonNull
+    protected static Resources.Theme emptyTheme(@NonNull Resources resources) {
+        Resources.Theme theme = emptyThemeCache == null ? null : emptyThemeCache.get();
+        Resources cached = emptyThemeResources == null ? null : emptyThemeResources.get();
+        if (theme == null || cached != resources) {
+            theme = resources.newTheme();
+            emptyThemeCache = new WeakReference<>(theme);
+            emptyThemeResources = new WeakReference<>(resources);
+        }
+        return theme;
     }
 
     /**
@@ -446,7 +499,35 @@ public class ViewBinding implements IViewBinding {
             int resourceId,
             @NonNull IViewBinding.ResourceFactory<?> factory
     ) {
-        setAttrAndApply(attr, factory.create(resourceId));
+        setAttrAndApply(attr, factory.create(resourceId, ResourceRef.ID_NULL));
+    }
+
+    /**
+     * 按主题 attr（{@code ?attr/xxx} 的 attr id）造值再立刻写回。
+     * 先用当前主题解析出资源 id 作回退；换主题时按新 Resolver 的主题重新解析 {@code themeAttr}。
+     */
+    protected final void setAttrTheme(
+            @AttrRes int attr,
+            @AttrRes int themeAttr,
+            @NonNull IViewBinding.ResourceFactory<?> factory
+    ) {
+        setAttrAndApply(attr, factory.create(resolveThemeResourceId(themeAttr), themeAttr));
+    }
+
+    /**
+     * 用当前 Resolver 的主题（没有则用 View Context 的主题）解析 attr；指向资源时返回资源 id，否则 {@link ResourceRef#ID_NULL}。
+     */
+    private int resolveThemeResourceId(@AttrRes int themeAttr) {
+        if (themeAttr == ResourceRef.ID_NULL) {
+            return ResourceRef.ID_NULL;
+        }
+        TypedValue tv = new TypedValue();
+        ResourceResolver resolver = currentResolver();
+        if (resolver != null && resolver.resolveAttribute(themeAttr, tv)) {
+            return tv.resourceId;
+        }
+        return view.getContext().getTheme().resolveAttribute(themeAttr, tv, true)
+                ? tv.resourceId : ResourceRef.ID_NULL;
     }
 
     @Nullable
@@ -557,8 +638,14 @@ public class ViewBinding implements IViewBinding {
     }
 
     public void setBackground(@AnyRes int background) {
-        setAttrResource(ATTR_BACKGROUND, background,
-                resourceId -> ResourceRef.fromColorOrDrawable(resourceTable(), resourceId));
+        setAttrResource(ATTR_BACKGROUND, background, colorOrDrawableFactory());
+    }
+
+    /**
+     * 用主题 attr 设背景（等同布局写 {@code android:background="?attr/xxx"}），换主题时跟着变。
+     */
+    public void setBackgroundAttr(@AttrRes int themeAttr) {
+        setAttrTheme(ATTR_BACKGROUND, themeAttr, colorOrDrawableFactory());
     }
 
     public void setBackgroundTint(@NonNull ColorRef tint) {
@@ -571,6 +658,13 @@ public class ViewBinding implements IViewBinding {
 
     public void setBackgroundTint(@ColorRes int tint) {
         setAttrResource(ATTR_BACKGROUND_TINT, tint, colorFactory());
+    }
+
+    /**
+     * 用主题 attr 设 backgroundTint，换主题时跟着变。
+     */
+    public void setBackgroundTintAttr(@AttrRes int themeAttr) {
+        setAttrTheme(ATTR_BACKGROUND_TINT, themeAttr, colorFactory());
     }
 
     private void applyBackground(@NonNull ResourceResolver resolver, @NonNull ResourceRef<?> ref) {

@@ -15,7 +15,7 @@ import io.github.oppsgo.android.theme.ResourceResolver;
 public class DimenRef extends ResourceRef<Integer> {
 
     protected DimenRef(@DimenRes int resourceId, @Nullable ResourceProvider<Integer> provider) {
-        super(resourceId, provider);
+        super(resourceId, ID_NULL, provider);
     }
 
     @NonNull
