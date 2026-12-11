@@ -1,10 +1,10 @@
-package io.github.oppsgo.android.theme.binding.viewpager2;
+package io.github.oppsgo.android.theme.binding.impl;
 
 import androidx.annotation.NonNull;
 import androidx.viewpager2.widget.ViewPager2;
 
 import io.github.oppsgo.android.theme.ResourceResolver;
-import io.github.oppsgo.android.theme.binding.ViewGroupBinding;
+import io.github.oppsgo.android.theme.binding.ViewPager2Binding;
 
 /**
  * {@link ViewPager2}：内部 RecyclerView 与 FragmentViewHolder 容器通常无 Binding，
@@ -12,8 +12,9 @@ import io.github.oppsgo.android.theme.binding.ViewGroupBinding;
  * <p>
  * 路径：ViewPager2 → 内部 RecyclerView → FragmentViewHolder 容器 → Fragment 根。
  * 滑页时通过 {@link ViewPager2.OnPageChangeCallback} 补刷。
+ * 契约见 {@link ViewPager2Binding}。
  */
-public class ViewPager2Binding extends ViewGroupBinding {
+public class ViewPager2BindingImpl extends ViewGroupBindingImpl implements ViewPager2Binding {
 
     private final ViewPager2.OnPageChangeCallback pageChangeCallback =
             new ViewPager2.OnPageChangeCallback() {
@@ -30,7 +31,7 @@ public class ViewPager2Binding extends ViewGroupBinding {
                 }
             };
 
-    public ViewPager2Binding(@NonNull ViewPager2 view) {
+    public ViewPager2BindingImpl(@NonNull ViewPager2 view) {
         super(view);
     }
 

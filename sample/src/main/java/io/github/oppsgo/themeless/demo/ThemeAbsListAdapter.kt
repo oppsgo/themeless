@@ -9,7 +9,6 @@ import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.TextView
 import io.github.oppsgo.android.theme.ThemeManager
-import io.github.oppsgo.android.theme.binding.ViewBinding
 import io.github.oppsgo.android.theme.resource.ColorRef
 import io.github.oppsgo.themeless.R
 
@@ -55,15 +54,9 @@ internal class ThemeAbsListAdapter(
 
     private fun inflateRow(parent: ViewGroup): View {
         val view = LayoutInflater.from(context).inflate(R.layout.item_theme_row, parent, false)
-        val binding = ThemeManager.get().of(view)
-        if (binding is ViewBinding) {
-            binding.setBackground(ColorRef.of(R.color.skin_card_bg))
-        }
+        ThemeManager.get().of(view).setBackground(ColorRef.of(R.color.skin_card_bg))
         view.findViewById<View>(R.id.itemAccent)?.let { accent ->
-            val accentBinding = ThemeManager.get().of(accent)
-            if (accentBinding is ViewBinding) {
-                accentBinding.setBackground(ColorRef.of(R.color.skin_accent))
-            }
+            ThemeManager.get().of(accent).setBackground(ColorRef.of(R.color.skin_accent))
         }
         return view
     }

@@ -1,11 +1,12 @@
-package io.github.oppsgo.android.theme.binding.recyclerview;
+package io.github.oppsgo.android.theme.binding.impl;
 
 import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import io.github.oppsgo.android.theme.binding.ViewGroupBinding;
+import io.github.oppsgo.android.theme.binding.RecyclerViewBinding;
+import io.github.oppsgo.android.theme.binding.impl.ViewGroupBindingImpl;
 
 /**
  * {@link RecyclerView}：级联仍走 {@link ViewGroupBinding} 的 {@code getChildAt} 下探
@@ -14,11 +15,12 @@ import io.github.oppsgo.android.theme.binding.ViewGroupBinding;
  * 额外做 item 复用后重新挂上时的补刷，避免换肤后滑回来仍是旧色。
  * item 根没有 Binding 时（如 ViewPager2 内部是 FragmentViewHolder 容器）
  * 会按深度穿透到内部 Binding，无需按容器层数垫深。
+ * 契约见 {@link RecyclerViewBinding}。
  */
-public class RecyclerViewBinding extends ViewGroupBinding
-        implements RecyclerView.OnChildAttachStateChangeListener {
+public class RecyclerViewBindingImpl extends ViewGroupBindingImpl
+        implements RecyclerViewBinding, RecyclerView.OnChildAttachStateChangeListener {
 
-    public RecyclerViewBinding(@NonNull RecyclerView view) {
+    public RecyclerViewBindingImpl(@NonNull RecyclerView view) {
         super(view);
     }
 

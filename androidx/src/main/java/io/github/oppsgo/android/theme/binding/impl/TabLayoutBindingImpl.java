@@ -1,4 +1,4 @@
-package io.github.oppsgo.android.theme.binding.material;
+package io.github.oppsgo.android.theme.binding.impl;
 
 import android.content.res.ColorStateList;
 
@@ -8,9 +8,10 @@ import androidx.annotation.Nullable;
 
 import com.google.android.material.tabs.TabLayout;
 
+import io.github.oppsgo.android.theme.binding.TabLayoutBinding;
 import io.github.oppsgo.android.theme.ResourceResolver;
 import io.github.oppsgo.android.theme.androidx.R2;
-import io.github.oppsgo.android.theme.binding.ViewBinding;
+import io.github.oppsgo.android.theme.binding.impl.ViewBindingImpl;
 import io.github.oppsgo.android.theme.resource.ColorRef;
 import io.github.oppsgo.android.theme.resource.ColorStateListRef;
 import io.github.oppsgo.android.theme.resource.ResourceRef;
@@ -21,8 +22,9 @@ import io.github.oppsgo.android.theme.resource.ResourceValue;
  * <p>
  * 布局里的 {@code app:tabTextColor} / {@code app:tabSelectedTextColor} 统一收为
  * {@code setTabTextColors(int, int)}；其它 tint 走对应 ColorStateList setter。
+ * 契约见 {@link TabLayoutBinding}。
  */
-public class TabLayoutBinding extends ViewBinding {
+public class TabLayoutBindingImpl extends ViewBindingImpl implements TabLayoutBinding {
 
     public static final int ATTR_TAB_TEXT_COLOR = R2.material.attr.tabTextColor;
     public static final int ATTR_TAB_SELECTED_TEXT_COLOR = R2.material.attr.tabSelectedTextColor;
@@ -30,7 +32,7 @@ public class TabLayoutBinding extends ViewBinding {
     public static final int ATTR_TAB_RIPPLE_COLOR = R2.material.attr.tabRippleColor;
     public static final int ATTR_TAB_ICON_TINT = R2.material.attr.tabIconTint;
 
-    public TabLayoutBinding(@NonNull TabLayout view) {
+    public TabLayoutBindingImpl(@NonNull TabLayout view) {
         super(view);
         bindRaw(ATTR_TAB_INDICATOR_COLOR, ColorRef::of, this::applyIndicatorColor);
         bindSpecial(ATTR_TAB_TEXT_COLOR, colorFactory());
@@ -73,21 +75,25 @@ public class TabLayoutBinding extends ViewBinding {
         }
     }
 
+    @Override
     public void setTabTextColors(@ColorRes int normalColor, @ColorRes int selectedColor) {
         setAttrResource(ATTR_TAB_TEXT_COLOR, normalColor, colorFactory());
         setAttrResource(ATTR_TAB_SELECTED_TEXT_COLOR, selectedColor, colorFactory());
         applySelfNow();
     }
 
+    @Override
     public void setTabIndicatorColor(@ColorRes int colorRes) {
         setAttrResource(ATTR_TAB_INDICATOR_COLOR, colorRes, ColorRef::of);
     }
 
+    @Override
     public void setTabRippleColor(@ColorRes int colorRes) {
         setAttrResource(ATTR_TAB_RIPPLE_COLOR, colorRes, colorFactory());
         applySelfNow();
     }
 
+    @Override
     public void setTabIconTint(@ColorRes int colorRes) {
         setAttrResource(ATTR_TAB_ICON_TINT, colorRes, colorFactory());
         applySelfNow();

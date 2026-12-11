@@ -1,4 +1,4 @@
-package io.github.oppsgo.android.theme.binding.appcompat;
+package io.github.oppsgo.android.theme.binding.impl;
 
 import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
@@ -8,6 +8,7 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.SwitchCompat;
 
+import io.github.oppsgo.android.theme.binding.SwitchCompatBinding;
 import io.github.oppsgo.android.theme.ResourceResolver;
 import io.github.oppsgo.android.theme.androidx.R2;
 import io.github.oppsgo.android.theme.resource.ColorRef;
@@ -22,9 +23,9 @@ import io.github.oppsgo.android.theme.resource.ResourceValue;
  * 归一到平台同名属性。
  * <p>
  * 注意 SwitchCompat 继承自 {@code CompoundButton}，不是系统 {@code Switch}，
- * 所以不复用 {@code SwitchBinding}。
+ * 所以不复用 {@code SwitchBinding}。契约见 {@link SwitchCompatBinding}。
  */
-public class SwitchCompatBinding extends AppCompatCompoundButtonBinding {
+public class SwitchCompatBindingImpl extends AppCompatCompoundButtonBindingImpl implements SwitchCompatBinding {
 
     public static final int ATTR_THUMB = io.github.oppsgo.android.theme.R2.attr.thumb;
     public static final int ATTR_TRACK = io.github.oppsgo.android.theme.R2.attr.track;
@@ -36,7 +37,7 @@ public class SwitchCompatBinding extends AppCompatCompoundButtonBinding {
     /** {@code app:trackTint} → 平台 {@code android:trackTint}。 */
     public static final int ATTR_TRACK_TINT_COMPAT = R2.appcompat.attr.trackTint;
 
-    public SwitchCompatBinding(@NonNull SwitchCompat view) {
+    public SwitchCompatBindingImpl(@NonNull SwitchCompat view) {
         super(view);
         bindRaw(ATTR_THUMB, DrawableRef::of, this::applyThumb);
         bindRaw(ATTR_TRACK, DrawableRef::of, this::applyTrack);
@@ -56,43 +57,53 @@ public class SwitchCompatBinding extends AppCompatCompoundButtonBinding {
         return (SwitchCompat) view;
     }
 
+    @Override
     public void setThumb(@NonNull DrawableRef thumb) {
         setAttrAndApply(ATTR_THUMB, thumb);
     }
 
+    @Override
     public void setThumbResource(@DrawableRes int resId) {
         setAttrResource(ATTR_THUMB, resId, DrawableRef::of);
     }
 
+    @Override
     public void setTrack(@NonNull DrawableRef track) {
         setAttrAndApply(ATTR_TRACK, track);
     }
 
+    @Override
     public void setTrackResource(@DrawableRes int resId) {
         setAttrResource(ATTR_TRACK, resId, DrawableRef::of);
     }
 
+    @Override
     public void setThumbTint(@NonNull ColorRef tint) {
         setAttrAndApply(ATTR_THUMB_TINT, tint);
     }
 
+    @Override
     public void setThumbTint(@NonNull ColorStateListRef tint) {
         setAttrAndApply(ATTR_THUMB_TINT, tint);
     }
 
+    @Override
     public void setThumbTint(@ColorRes int tint) {
         setAttrResource(ATTR_THUMB_TINT, tint,
                 colorFactory());
     }
 
+    @Override
     public void setTrackTint(@NonNull ColorRef tint) {
         setAttrAndApply(ATTR_TRACK_TINT, tint);
     }
 
+    @Override
     public void setTrackTint(@NonNull ColorStateListRef tint) {
         setAttrAndApply(ATTR_TRACK_TINT, tint);
     }
 
+    @Override
     public void setTrackTint(@ColorRes int tint) {
         setAttrResource(ATTR_TRACK_TINT, tint,
                 colorFactory());

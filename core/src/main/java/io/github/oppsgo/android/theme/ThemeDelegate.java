@@ -127,7 +127,7 @@ public class ThemeDelegate implements LayoutInflater.Factory2 {
     protected void attachViewBind(@Nullable View view, @Nullable AttributeSet attrs) {
         if (view == null) return;
         ThemeManager manager = ThemeManager.get();
-        IViewBinding binding = manager.of(view);
+        ViewBinding binding = manager.of(view);
         binding.bind(attrs);
         // of 已挂临时 tag；此处提升为正式并装容器钩子；bind 只读 AttributeSet
         manager.attach(view, binding);

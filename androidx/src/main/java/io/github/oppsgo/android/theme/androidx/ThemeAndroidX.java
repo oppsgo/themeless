@@ -27,15 +27,15 @@ import com.google.android.material.textview.MaterialTextView;
 
 import io.github.oppsgo.android.theme.ThemeBindingFactory;
 import io.github.oppsgo.android.theme.ThemeManager;
-import io.github.oppsgo.android.theme.binding.appcompat.AppCompatCompoundButtonBinding;
-import io.github.oppsgo.android.theme.binding.appcompat.AppCompatImageViewBinding;
-import io.github.oppsgo.android.theme.binding.appcompat.AppCompatTextViewBinding;
-import io.github.oppsgo.android.theme.binding.appcompat.SwitchCompatBinding;
-import io.github.oppsgo.android.theme.binding.cardview.CardViewBinding;
-import io.github.oppsgo.android.theme.binding.material.MaterialCardViewBinding;
-import io.github.oppsgo.android.theme.binding.material.TabLayoutBinding;
-import io.github.oppsgo.android.theme.binding.recyclerview.RecyclerViewBinding;
-import io.github.oppsgo.android.theme.binding.viewpager2.ViewPager2Binding;
+import io.github.oppsgo.android.theme.binding.impl.AppCompatCompoundButtonBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.AppCompatImageViewBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.AppCompatTextViewBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.SwitchCompatBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.CardViewBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.MaterialCardViewBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.TabLayoutBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.RecyclerViewBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.ViewPager2BindingImpl;
 
 /**
  * AppCompat / Material 组件的 Binding 登记入口。
@@ -60,46 +60,46 @@ public final class ThemeAndroidX {
 
         // TextView 系：共用 AppCompatTextViewBinding
         tryRegister(() -> {
-            registry.register(AppCompatTextView.class, AppCompatTextViewBinding::new);
-            registry.register(AppCompatButton.class, AppCompatTextViewBinding::new);
-            registry.register(AppCompatEditText.class, AppCompatTextViewBinding::new);
-            registry.register(AppCompatAutoCompleteTextView.class, AppCompatTextViewBinding::new);
-            registry.register(AppCompatMultiAutoCompleteTextView.class, AppCompatTextViewBinding::new);
+            registry.register(AppCompatTextView.class, AppCompatTextViewBindingImpl::new);
+            registry.register(AppCompatButton.class, AppCompatTextViewBindingImpl::new);
+            registry.register(AppCompatEditText.class, AppCompatTextViewBindingImpl::new);
+            registry.register(AppCompatAutoCompleteTextView.class, AppCompatTextViewBindingImpl::new);
+            registry.register(AppCompatMultiAutoCompleteTextView.class, AppCompatTextViewBindingImpl::new);
         });
 
         // ImageView 系
         tryRegister(() -> {
-            registry.register(AppCompatImageView.class, AppCompatImageViewBinding::new);
-            registry.register(AppCompatImageButton.class, AppCompatImageViewBinding::new);
+            registry.register(AppCompatImageView.class, AppCompatImageViewBindingImpl::new);
+            registry.register(AppCompatImageButton.class, AppCompatImageViewBindingImpl::new);
         });
 
         // CompoundButton 系（不含 SwitchCompat）
         tryRegister(() -> {
-            registry.register(AppCompatCheckBox.class, AppCompatCompoundButtonBinding::new);
-            registry.register(AppCompatRadioButton.class, AppCompatCompoundButtonBinding::new);
-            registry.register(AppCompatToggleButton.class, AppCompatCompoundButtonBinding::new);
+            registry.register(AppCompatCheckBox.class, AppCompatCompoundButtonBindingImpl::new);
+            registry.register(AppCompatRadioButton.class, AppCompatCompoundButtonBindingImpl::new);
+            registry.register(AppCompatToggleButton.class, AppCompatCompoundButtonBindingImpl::new);
         });
 
-        tryRegister(() -> registry.register(SwitchCompat.class, SwitchCompatBinding::new));
+        tryRegister(() -> registry.register(SwitchCompat.class, SwitchCompatBindingImpl::new));
 
         // Material 系：文本/按钮等挂到对应 AppCompat Binding，卡片单独登记。
         // 没引 Material 依赖时整块跳过。
         tryRegister(() -> {
-            registry.register(MaterialTextView.class, AppCompatTextViewBinding::new);
-            registry.register(MaterialButton.class, AppCompatTextViewBinding::new);
-            registry.register(MaterialCheckBox.class, AppCompatCompoundButtonBinding::new);
-            registry.register(MaterialRadioButton.class, AppCompatCompoundButtonBinding::new);
-            registry.register(ShapeableImageView.class, AppCompatImageViewBinding::new);
-            registry.register(SwitchMaterial.class, SwitchCompatBinding::new);
-            registry.register(MaterialCardView.class, MaterialCardViewBinding::new);
+            registry.register(MaterialTextView.class, AppCompatTextViewBindingImpl::new);
+            registry.register(MaterialButton.class, AppCompatTextViewBindingImpl::new);
+            registry.register(MaterialCheckBox.class, AppCompatCompoundButtonBindingImpl::new);
+            registry.register(MaterialRadioButton.class, AppCompatCompoundButtonBindingImpl::new);
+            registry.register(ShapeableImageView.class, AppCompatImageViewBindingImpl::new);
+            registry.register(SwitchMaterial.class, SwitchCompatBindingImpl::new);
+            registry.register(MaterialCardView.class, MaterialCardViewBindingImpl::new);
         });
 
-        tryRegister(() -> registry.register(CardView.class, CardViewBinding::new));
+        tryRegister(() -> registry.register(CardView.class, CardViewBindingImpl::new));
 
-        tryRegister(() -> registry.register(RecyclerView.class, RecyclerViewBinding::new));
-        tryRegister(() -> registry.register(ViewPager2.class, ViewPager2Binding::new));
+        tryRegister(() -> registry.register(RecyclerView.class, RecyclerViewBindingImpl::new));
+        tryRegister(() -> registry.register(ViewPager2.class, ViewPager2BindingImpl::new));
 
-        tryRegister(() -> registry.register(TabLayout.class, TabLayoutBinding::new));
+        tryRegister(() -> registry.register(TabLayout.class, TabLayoutBindingImpl::new));
     }
 
     private static void tryRegister(@NonNull Runnable register) {

@@ -93,7 +93,7 @@ class DemoWidgetsFragment : Fragment() {
 
     /**
      * 非 [android.R.attr] 槽位：用 [ThemeKey.of] 业务 token 登记色条，
-     * 切肤走同表刷新；按钮只 [io.github.oppsgo.android.theme.IViewBinding.set] 换 ResourceRef。
+     * 切肤走同表刷新；按钮只 [io.github.oppsgo.android.theme.binding.ViewBinding.set] 换 ResourceRef。
      */
     private fun bindThemeKeyDemo(view: View) {
         val bar = view.findViewById<View>(R.id.themeKeyAccentBar)
@@ -141,7 +141,7 @@ class DemoWidgetsFragment : Fragment() {
      * 一段文字里混了多种皮肤色，单个 textColor 表达不了：
      * 普通段走 [TextViewBinding.setTextColor] 跟肤，强调段 / 次要段的 span
      * 靠 [io.github.oppsgo.android.theme.OnViewThemeUpdateListener] 整段重建。
-     * 登记后 [io.github.oppsgo.android.theme.IViewBinding.notifyViewThemeUpdate] 补一次首屏。
+     * 登记后 [io.github.oppsgo.android.theme.binding.ViewBinding.notifyViewThemeUpdate] 补一次首屏。
      */
     private fun bindSpannableDemo(view: View) {
         val spannable = view.findViewById<TextView>(R.id.themeSpannable)

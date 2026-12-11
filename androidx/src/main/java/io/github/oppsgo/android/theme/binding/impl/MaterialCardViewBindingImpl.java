@@ -1,4 +1,4 @@
-package io.github.oppsgo.android.theme.binding.material;
+package io.github.oppsgo.android.theme.binding.impl;
 
 import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
@@ -9,9 +9,10 @@ import androidx.annotation.NonNull;
 
 import com.google.android.material.card.MaterialCardView;
 
+import io.github.oppsgo.android.theme.binding.MaterialCardViewBinding;
 import io.github.oppsgo.android.theme.ResourceResolver;
 import io.github.oppsgo.android.theme.androidx.R2;
-import io.github.oppsgo.android.theme.binding.cardview.CardViewBinding;
+import io.github.oppsgo.android.theme.binding.impl.CardViewBindingImpl;
 import io.github.oppsgo.android.theme.resource.ColorRef;
 import io.github.oppsgo.android.theme.resource.ColorStateListRef;
 import io.github.oppsgo.android.theme.resource.DrawableRef;
@@ -20,9 +21,9 @@ import io.github.oppsgo.android.theme.resource.ResourceValue;
 
 /**
  * {@link MaterialCardView}：在 {@link CardViewBinding} 的背景色之外，跟踪描边色、
- * 前景色、水波纹和勾选图标（含 tint）。
+ * 前景色、水波纹和勾选图标（含 tint）。契约见 {@link MaterialCardViewBinding}。
  */
-public class MaterialCardViewBinding extends CardViewBinding {
+public class MaterialCardViewBindingImpl extends CardViewBindingImpl implements MaterialCardViewBinding {
 
     /** 描边色，{@code app:strokeColor}。 */
     public static final int ATTR_STROKE_COLOR = R2.material.attr.strokeColor;
@@ -35,7 +36,7 @@ public class MaterialCardViewBinding extends CardViewBinding {
     /** 勾选图标着色，{@code app:checkedIconTint}。 */
     public static final int ATTR_CHECKED_ICON_TINT = R2.material.attr.checkedIconTint;
 
-    public MaterialCardViewBinding(@NonNull MaterialCardView view) {
+    public MaterialCardViewBindingImpl(@NonNull MaterialCardView view) {
         super(view);
         bindRaw(ATTR_STROKE_COLOR, colorFactory(), this::applyStrokeColor);
         bindRaw(ATTR_RIPPLE_COLOR, colorFactory(), this::applyRippleColor);
@@ -50,58 +51,72 @@ public class MaterialCardViewBinding extends CardViewBinding {
         return (MaterialCardView) view;
     }
 
+    @Override
     public void setStrokeColor(ColorRef color) {
         setAttrAndApply(ATTR_STROKE_COLOR, color);
     }
 
+    @Override
     public void setStrokeColor(ColorStateListRef color) {
         setAttrAndApply(ATTR_STROKE_COLOR, color);
     }
 
+    @Override
     public void setStrokeColor(@ColorRes int colorRes) {
         setAttrResource(ATTR_STROKE_COLOR, colorRes, colorFactory());
     }
 
+    @Override
     public void setRippleColor(ColorRef color) {
         setAttrAndApply(ATTR_RIPPLE_COLOR, color);
     }
 
+    @Override
     public void setRippleColor(ColorStateListRef color) {
         setAttrAndApply(ATTR_RIPPLE_COLOR, color);
     }
 
+    @Override
     public void setRippleColor(@ColorRes int colorRes) {
         setAttrResource(ATTR_RIPPLE_COLOR, colorRes, colorFactory());
     }
 
+    @Override
     public void setCardForegroundColor(ColorRef color) {
         setAttrAndApply(ATTR_CARD_FOREGROUND_COLOR, color);
     }
 
+    @Override
     public void setCardForegroundColor(ColorStateListRef color) {
         setAttrAndApply(ATTR_CARD_FOREGROUND_COLOR, color);
     }
 
+    @Override
     public void setCardForegroundColor(@ColorRes int colorRes) {
         setAttrResource(ATTR_CARD_FOREGROUND_COLOR, colorRes, colorFactory());
     }
 
+    @Override
     public void setCheckedIcon(DrawableRef icon) {
         setAttrAndApply(ATTR_CHECKED_ICON, icon);
     }
 
+    @Override
     public void setCheckedIconResource(@DrawableRes int resId) {
         setAttrResource(ATTR_CHECKED_ICON, resId, DrawableRef::of);
     }
 
+    @Override
     public void setCheckedIconTint(ColorRef tint) {
         setAttrAndApply(ATTR_CHECKED_ICON_TINT, tint);
     }
 
+    @Override
     public void setCheckedIconTint(ColorStateListRef tint) {
         setAttrAndApply(ATTR_CHECKED_ICON_TINT, tint);
     }
 
+    @Override
     public void setCheckedIconTint(@ColorRes int tint) {
         setAttrResource(ATTR_CHECKED_ICON_TINT, tint, colorFactory());
     }

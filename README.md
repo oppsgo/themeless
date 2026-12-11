@@ -21,7 +21,7 @@ Android **运行时换肤**库：在不重建 Activity 的前提下，按资源 
 
 | 模块 | 说明 |
 |------|------|
-| `:core` | 核心：`ThemeManager`、`IViewBinding` / `*Binding`、日夜 / Context / 皮肤包 `ResourceResolver` |
+| `:core` | 核心：`ThemeManager`、`ViewBinding` / `*Binding`、日夜 / Context / 皮肤包 `ResourceResolver` |
 | `:androidx` | AndroidX AppCompat / RecyclerView / ViewPager2 / Material 扩展绑定与 Resolver |
 | `:sample` | Demo（不发布） |
 | `:skin:purple` | 外部皮肤包示例「紫晶」（不发布，只带 res 的 APK） |
@@ -115,7 +115,7 @@ ThemeManager.get().apply(this, DayNightResourceResolver.night(this))
 ```
 
 布局使用资源引用（如 `@color/skin_page_bg`），inflate 时记入 Binding；`apply` 后按当前 Resolver 写回。  
-某个 View 不参与换肤时可写 `app:themeViewAttrEnable="false"`（对应 `IViewBinding.setEnabled(false)`；仍会记录属性，只是 `apply` / `refresh` 不写回）。
+某个 View 不参与换肤时可写 `app:themeViewAttrEnable="false"`（对应 `ViewBinding.setEnabled(false)`；仍会记录属性，只是 `apply` / `refresh` 不写回）。
 
 ## 日夜与 Force Dark
 
@@ -161,26 +161,28 @@ if (skin != null) ThemeManager.get().apply(this, skin)
 | `ThemeManager.registry` | Binding 注册表（`register` / `resolve` / `isRegistered`） |
 | `ThemeManager.of(view)` / `of(view, Class)` | 取 Binding：已挂复用，否则创建并挂<strong>临时</strong> tag（参与 apply，不装钩子） |
 | `ThemeManager.attach(view, binding)` | 提升为正式挂载（清临时标记 + 容器钩子）；inflate 路径会调 |
-| `ThemeManager.isTemporary(view)` / `IViewBinding.isTemporary()` | 是否仍为临时（Binding 挂在临时 tag，尚未 attach） |
+| `ThemeManager.isTemporary(view)` / `ViewBinding.isTemporary()` | 是否仍为临时（Binding 挂在临时 tag，尚未 attach） |
 | `ThemeManager.find(view)` / `detach(view)` | 查已挂 tag 的 Binding（临时或正式）/ 卸下（含钩子） |
 | `ThemeManager.addOnThemeUpdateListener` | 整页刷新完成回调（可多个，随页面回收） |
-| `IViewBinding.setOnViewThemeUpdateListener` | 单 View 刷新完成回调（后设覆盖先设） |
+| `ViewBinding.setOnViewThemeUpdateListener` | 单 View 刷新完成回调（后设覆盖先设） |
 | `ViewBinding.setBackground / setBackgroundTint` | 手动绑定并立刻写 View（`ColorRef` / `DrawableRef` / 资源 id 重载） |
-| `TextViewBinding.setTextColor / setCompoundDrawableTint / setCompoundDrawables…` | TextView 系手动入口 |
+| `TextViewBinding.setTextColor / setCompoundDrawableTint / setCompoundDrawables…` | TextView 系手动入口（默认实现 `TextViewBindingImpl`） |
 | `DrawableRef.of / tinted / none` | drawable 引用、一行式着色、显式清空某方向 |
 | `ColorStateListRef.fromColors` | 状态表 + 各态 provider 拼 `ColorStateList` |
 | `ViewGroupBinding.setTraverseDepth` | 级联子 View 的穿透层数（`TRAVERSE_INFINITE` / `0` / 正整数） |
 
 ## 自定义 Binding
 
-1. 继承对应 `*Binding`（如 `TextViewBinding`），在构造器里用 `bindRaw`（常规属性）/ `bindSpecial`（整组写入等特殊处理）逐 attr 登记，`alias` 把 `app:` 兼容属性归一到平台同名 attr  
+契约在 `binding` 包接口（`TextViewBinding` / `ImageViewBinding` 等），默认实现在 `binding.impl`（`TextViewBindingImpl` 等）。自定义优先实现对应接口（可委托默认实现），不必再继承具体类；仍允许 `extends TextViewBindingImpl`。
+
+1. 实现对应接口（如 `TextViewBinding`），或继承默认实现 `TextViewBindingImpl`；在构造器里用 `bindRaw`（常规属性）/ `bindSpecial`（整组写入等特殊处理）逐 attr 登记，`alias` 把 `app:` 兼容属性归一到平台同名 attr  
 2. 登记集即布局读取集，无需另声明 styleable  
 3. `ThemeManager.get().registry().register(YourView.class, YourBinding::new)`（须在首次 inflate 前）  
-4. 完全自写、不继承 `ViewBinding` 时实现 `IViewBinding`，属性表与开关自行维护
+4. 调用方用 `ThemeManager.get().of(view, TextViewBinding.class)` 拿接口类型，不绑死具体类
 
 ## AbsListView 特殊情况
 
-`ListView` / `GridView` / `ExpandableListView` 由 `AbsListViewBinding` 处理：换肤后 item 复用滑回来时补刷，避免仍是旧色。
+`ListView` / `GridView` / `ExpandableListView` 由 `AbsListViewBinding` / `AbsListViewBindingImpl` 处理：换肤后 item 复用滑回来时补刷，避免仍是旧色。
 
 **默认行为**：正式挂载（inflate / `attach`）后占用 `ViewGroup.setOnHierarchyChangeListener`，子 View 挂上时补刷该 child。仅 `of` 挂临时 tag **不**装该钩子；需要 hierarchy 补刷时再 `attach`。`ViewGroup` 对该 listener 只有 setter、无 getter，直接对 View 再 `set` 会覆盖 Binding。
 
@@ -195,7 +197,7 @@ binding.setOnHierarchyChangeListener { parent, child -> /* 你的逻辑 */ }
 **三方 SDK 已占用该槽位时**：注册不占用的构造：
 
 ```kotlin
-ThemeManager.get().registry().register(AbsListView::class.java) { AbsListViewBinding(it, false) }
+ThemeManager.get().registry().register(AbsListView::class.java) { AbsListViewBindingImpl(it, false) }
 ```
 
 此时优先在 Adapter `getView` 里对 item / convertView 自行 `refresh()`（只碰正在绑定的那一项，最贴复用）。

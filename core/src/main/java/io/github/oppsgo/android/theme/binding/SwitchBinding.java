@@ -1,119 +1,42 @@
 package io.github.oppsgo.android.theme.binding;
 
-import android.content.res.ColorStateList;
-import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.widget.Switch;
 
 import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 
-import io.github.oppsgo.android.theme.R2;
-import io.github.oppsgo.android.theme.ResourceResolver;
 import io.github.oppsgo.android.theme.resource.ColorRef;
 import io.github.oppsgo.android.theme.resource.ColorStateListRef;
 import io.github.oppsgo.android.theme.resource.DrawableRef;
-import io.github.oppsgo.android.theme.resource.ResourceRef;
-import io.github.oppsgo.android.theme.resource.ResourceValue;
 
 /**
- * 系统 {@link Switch}：在 CompoundButton 之上跟踪 thumb / track 及其 tint。
- * {@code SwitchCompat} 请放在 AppCompat 适配模块。
+ * 系统 {@link Switch} 主题绑定契约。默认实现 {@link io.github.oppsgo.android.theme.binding.impl.SwitchBindingImpl}。
+ * {@code SwitchCompat} 见 androidx 的 {@code SwitchCompatBinding}。
  */
-// thumbTint（API 21）/ trackTint（API 23）attr ID 在低版本上查询落空，写回另有 SDK 守卫。
-public class SwitchBinding extends CompoundButtonBinding {
-
-    public static final int ATTR_THUMB = R2.attr.thumb;
-    public static final int ATTR_TRACK = R2.attr.track;
-    public static final int ATTR_THUMB_TINT = R2.attr.thumbTint;
-    public static final int ATTR_TRACK_TINT = R2.attr.trackTint;
-
-    public SwitchBinding(@NonNull Switch view) {
-        super(view);
-        bindRaw(ATTR_THUMB, DrawableRef::of, this::applyThumb);
-        bindRaw(ATTR_TRACK, DrawableRef::of, this::applyTrack);
-        bindRaw(ATTR_THUMB_TINT, colorFactory(), this::applyThumbTint);
-        bindRaw(ATTR_TRACK_TINT, colorFactory(), this::applyTrackTint);
-    }
+public interface SwitchBinding extends CompoundButtonBinding {
 
     @NonNull
     @Override
-    public Switch getView() {
-        return (Switch) view;
-    }
+    Switch getView();
 
-    public void setThumb(@NonNull DrawableRef thumb) {
-        setAttrAndApply(ATTR_THUMB, thumb);
-    }
+    void setThumb(@NonNull DrawableRef thumb);
 
-    public void setThumbResource(@DrawableRes int resId) {
-        setAttrResource(ATTR_THUMB, resId, DrawableRef::of);
-    }
+    void setThumbResource(@DrawableRes int resId);
 
-    public void setTrack(@NonNull DrawableRef track) {
-        setAttrAndApply(ATTR_TRACK, track);
-    }
+    void setTrack(@NonNull DrawableRef track);
 
-    public void setTrackResource(@DrawableRes int resId) {
-        setAttrResource(ATTR_TRACK, resId, DrawableRef::of);
-    }
+    void setTrackResource(@DrawableRes int resId);
 
-    public void setThumbTint(@NonNull ColorRef tint) {
-        setAttrAndApply(ATTR_THUMB_TINT, tint);
-    }
+    void setThumbTint(@NonNull ColorRef tint);
 
-    public void setThumbTint(@NonNull ColorStateListRef tint) {
-        setAttrAndApply(ATTR_THUMB_TINT, tint);
-    }
+    void setThumbTint(@NonNull ColorStateListRef tint);
 
-    public void setThumbTint(@ColorRes int tint) {
-        setAttrResource(ATTR_THUMB_TINT, tint, colorFactory());
-    }
+    void setThumbTint(@ColorRes int tint);
 
-    public void setTrackTint(@NonNull ColorRef tint) {
-        setAttrAndApply(ATTR_TRACK_TINT, tint);
-    }
+    void setTrackTint(@NonNull ColorRef tint);
 
-    public void setTrackTint(@NonNull ColorStateListRef tint) {
-        setAttrAndApply(ATTR_TRACK_TINT, tint);
-    }
+    void setTrackTint(@NonNull ColorStateListRef tint);
 
-    public void setTrackTint(@ColorRes int tint) {
-        setAttrResource(ATTR_TRACK_TINT, tint, colorFactory());
-    }
-
-    private void applyThumb(@NonNull ResourceResolver resolver, @NonNull ResourceRef<?> ref) {
-        if (ref instanceof DrawableRef) {
-            ResourceValue<Drawable> thumb = ((DrawableRef) ref).provide(resolver);
-            if (thumb.isPresent()) {
-                getView().setThumbDrawable(thumb.get());
-            }
-        }
-    }
-
-    private void applyTrack(@NonNull ResourceResolver resolver, @NonNull ResourceRef<?> ref) {
-        if (ref instanceof DrawableRef) {
-            ResourceValue<Drawable> track = ((DrawableRef) ref).provide(resolver);
-            if (track.isPresent()) {
-                getView().setTrackDrawable(track.get());
-            }
-        }
-    }
-
-    private void applyThumbTint(@NonNull ResourceResolver resolver, @NonNull ResourceRef<?> ref) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
-        ResourceValue<ColorStateList> tint = resolveTint(resolver, ref);
-        if (tint.isPresent()) {
-            getView().setThumbTintList(tint.get());
-        }
-    }
-
-    private void applyTrackTint(@NonNull ResourceResolver resolver, @NonNull ResourceRef<?> ref) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
-        ResourceValue<ColorStateList> tint = resolveTint(resolver, ref);
-        if (tint.isPresent()) {
-            getView().setTrackTintList(tint.get());
-        }
-    }
+    void setTrackTint(@ColorRes int tint);
 }

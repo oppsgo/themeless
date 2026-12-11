@@ -15,15 +15,17 @@ import androidx.annotation.Nullable;
 
 import java.util.concurrent.ConcurrentHashMap;
 
-import io.github.oppsgo.android.theme.binding.AbsListViewBinding;
-import io.github.oppsgo.android.theme.binding.AbsSeekBarBinding;
-import io.github.oppsgo.android.theme.binding.CompoundButtonBinding;
-import io.github.oppsgo.android.theme.binding.ImageViewBinding;
-import io.github.oppsgo.android.theme.binding.ProgressBarBinding;
-import io.github.oppsgo.android.theme.binding.SwitchBinding;
-import io.github.oppsgo.android.theme.binding.TextViewBinding;
 import io.github.oppsgo.android.theme.binding.ViewBinding;
-import io.github.oppsgo.android.theme.binding.ViewGroupBinding;
+
+import io.github.oppsgo.android.theme.binding.impl.AbsListViewBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.AbsSeekBarBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.CompoundButtonBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.ImageViewBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.ProgressBarBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.SwitchBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.TextViewBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.ViewBindingImpl;
+import io.github.oppsgo.android.theme.binding.impl.ViewGroupBindingImpl;
 
 /**
  * 沿 View 继承链查找并创建最具体的已注册 Binding。
@@ -47,19 +49,19 @@ public final class ThemeBindingFactory {
 
     public interface Creator<VIEW extends View> {
         @NonNull
-        IViewBinding create(@NonNull VIEW view);
+        ViewBinding create(@NonNull VIEW view);
     }
 
     ThemeBindingFactory() {
-        register(View.class, ViewBinding::new);
-        register(ViewGroup.class, ViewGroupBinding::new);
-        register(TextView.class, TextViewBinding::new);
-        register(ImageView.class, ImageViewBinding::new);
-        register(CompoundButton.class, CompoundButtonBinding::new);
-        register(Switch.class, SwitchBinding::new);
-        register(ProgressBar.class, ProgressBarBinding::new);
-        register(AbsSeekBar.class, AbsSeekBarBinding::new);
-        register(AbsListView.class, AbsListViewBinding::new);
+        register(View.class, ViewBindingImpl::new);
+        register(ViewGroup.class, ViewGroupBindingImpl::new);
+        register(TextView.class, TextViewBindingImpl::new);
+        register(ImageView.class, ImageViewBindingImpl::new);
+        register(CompoundButton.class, CompoundButtonBindingImpl::new);
+        register(Switch.class, SwitchBindingImpl::new);
+        register(ProgressBar.class, ProgressBarBindingImpl::new);
+        register(AbsSeekBar.class, AbsSeekBarBindingImpl::new);
+        register(AbsListView.class, AbsListViewBindingImpl::new);
     }
 
     public <V extends View> void register(@NonNull Class<V> viewType, @NonNull Creator<V> creator) {
@@ -112,7 +114,7 @@ public final class ThemeBindingFactory {
      * 按注册表创建 Binding（不挂 tag）。
      */
     @NonNull
-    IViewBinding create(@NonNull View view) {
+    ViewBinding create(@NonNull View view) {
         @SuppressWarnings("unchecked")
         Creator<View> creator = (Creator<View>) resolve(view.getClass());
         return creator.create(view);
@@ -122,16 +124,16 @@ public final class ThemeBindingFactory {
      * 只查已挂 tag 的 Binding：先正式 {@link #TAG_BINDING}，再临时 {@link #TAG_TEMPORARY}。
      */
     @Nullable
-    IViewBinding find(@Nullable View view) {
+    ViewBinding find(@Nullable View view) {
         if (view == null) {
             return null;
         }
         Object permanent = view.getTag(TAG_BINDING);
-        if (permanent instanceof IViewBinding) {
-            return (IViewBinding) permanent;
+        if (permanent instanceof ViewBinding) {
+            return (ViewBinding) permanent;
         }
         Object temporary = view.getTag(TAG_TEMPORARY);
-        return temporary instanceof IViewBinding ? (IViewBinding) temporary : null;
+        return temporary instanceof ViewBinding ? (ViewBinding) temporary : null;
     }
 
     /**
@@ -141,41 +143,37 @@ public final class ThemeBindingFactory {
         if (view == null) {
             return false;
         }
-        if (view.getTag(TAG_BINDING) instanceof IViewBinding) {
+        if (view.getTag(TAG_BINDING) instanceof ViewBinding) {
             return false;
         }
-        return view.getTag(TAG_TEMPORARY) instanceof IViewBinding;
+        return view.getTag(TAG_TEMPORARY) instanceof ViewBinding;
     }
 
     /**
      * 挂到临时 tag；参与 {@link #find} / 换肤级联，不装容器钩子。
      */
-    void putTemporary(@NonNull View view, @NonNull IViewBinding binding) {
+    void putTemporary(@NonNull View view, @NonNull ViewBinding binding) {
         view.setTag(TAG_TEMPORARY, binding);
     }
 
     /**
-     * 正式挂载：写入正式 tag、清掉临时 tag，并对 {@link ViewBinding} 调 {@link ViewBinding#onAttached()}。
+     * 正式挂载：写入正式 tag、清掉临时 tag，并调 {@link ViewBinding#onAttached()}。
      */
-    void putPermanent(@NonNull View view, @NonNull IViewBinding binding) {
+    void putPermanent(@NonNull View view, @NonNull ViewBinding binding) {
         view.setTag(TAG_BINDING, binding);
         view.setTag(TAG_TEMPORARY, null);
-        if (binding instanceof ViewBinding) {
-            ((ViewBinding) binding).onAttached();
-        }
+        binding.onAttached();
     }
 
     /**
-     * 调用 {@link ViewBinding#onDetached()}（若有）并清正式 / 临时 tag。未挂载返回 {@code false}。
+     * 调用 {@link ViewBinding#onDetached()} 并清正式 / 临时 tag。未挂载返回 {@code false}。
      */
     boolean detach(@NonNull View view) {
-        IViewBinding binding = find(view);
+        ViewBinding binding = find(view);
         if (binding == null) {
             return false;
         }
-        if (binding instanceof ViewBinding) {
-            ((ViewBinding) binding).onDetached();
-        }
+        binding.onDetached();
         view.setTag(TAG_BINDING, null);
         view.setTag(TAG_TEMPORARY, null);
         return true;

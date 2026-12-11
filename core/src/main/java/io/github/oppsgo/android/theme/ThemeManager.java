@@ -21,7 +21,7 @@ import io.github.oppsgo.android.theme.resolver.DayNightResourceResolver;
  * 每个 Activity 在 {@code super.onCreate()} 之前 {@link #install}。
  * 该 Activity 的 {@link ResourceResolver}、刷新代数挂在它的 {@link ThemeDelegate} 上，不再另建 Session。
  * <p>
- * 仅主线程使用：Binding 表、委托与浮层登记均无并发保护（{@link ViewBinding} 相应字段已按此契约降级），
+ * 仅主线程使用：Binding 表、委托与浮层登记均无并发保护（{@link io.github.oppsgo.android.theme.binding.impl.ViewBindingImpl} 相应字段已按此契约降级），
  * View 树操作本身也只能在主线程。
  */
 @MainThread
@@ -141,7 +141,7 @@ public class ThemeManager {
      * Resolver 不换，但它给出的资源变了（如跟随系统时系统切了亮暗）：递增刷新代数，并强制刷整页。
      * <p>
      * 递增代数后，当前不在界面上的 View（RecyclerView 缓存池、ViewPager 屏幕外页）
-     * 挂回来时 {@link IViewBinding#refresh()} 会发现代数变了，从而补刷。
+     * 挂回来时 {@link ViewBinding#refresh()} 会发现代数变了，从而补刷。
      * 必须先 {@link #install} 并 {@link #apply} 过，否则这里直接返回。
      */
     public void invalidate(@Nullable Context context) {
@@ -206,7 +206,7 @@ public class ThemeManager {
 
     /**
      * 按需刷该 Activity 的内容树，以及已登记的 Dialog / PopupWindow 内容根：不递增刷新代数，
-     * 每个根走 {@link IViewBinding#refresh()}，代数与上次 apply 一致的直接跳过。
+     * 每个根走 {@link ViewBinding#refresh()}，代数与上次 apply 一致的直接跳过。
      * <p>
      * 资源变了要强制刷，用 {@link #invalidate}；换 Resolver 用 {@link #apply}。
      */
@@ -222,7 +222,7 @@ public class ThemeManager {
      * Activity 最多落到 {@code setContentView} 那一层（{@code android.R.id.content} 的直接子 View）；
      * 浮层只刷登记的内容根。更深层由 Binding 树继续传递。
      *
-     * @param force true：每个根 {@link IViewBinding#apply}；false：每个根 {@link IViewBinding#refresh()}，
+     * @param force true：每个根 {@link ViewBinding#apply}；false：每个根 {@link ViewBinding#refresh()}，
      *              整页回调只在有根真的刷了时才发。
      */
     private void refreshDelegate(@NonNull ThemeDelegate installed, boolean force) {
@@ -256,11 +256,11 @@ public class ThemeManager {
     }
 
     /**
-     * 强制：{@link IViewBinding#apply}。按需：{@link IViewBinding#refresh()}；
+     * 强制：{@link ViewBinding#apply}。按需：{@link ViewBinding#refresh()}；
      * 浮层根的 Context 找不到委托时 Binding 判断不了代数，也拿不到 Resolver，只能回退强制刷。
      */
     private boolean refreshRoot(@NonNull ResourceResolver resolver, @NonNull View root, boolean force) {
-        IViewBinding binding = this.of(root);
+        ViewBinding binding = this.of(root);
         if (force || getModCount(root.getContext()) == MOD_COUNT_NONE) {
             return binding.apply(resolver);
         }
@@ -268,7 +268,7 @@ public class ThemeManager {
     }
 
     /**
-     * 按需刷指定根：走 {@link IViewBinding#refresh()}，代数与上次 apply 一致的直接跳过，不递增代数。
+     * 按需刷指定根：走 {@link ViewBinding#refresh()}，代数与上次 apply 一致的直接跳过，不递增代数。
      * 用于 Adapter 重新绑定等场景，复用的 View 已是最新时不再重写。
      */
     public void refresh(@Nullable View root) {
@@ -295,12 +295,12 @@ public class ThemeManager {
      * 具体类型请用 {@link #of(View, Class)}。
      */
     @NonNull
-    public IViewBinding of(@NonNull View view) {
-        IViewBinding existing = registry.find(view);
+    public ViewBinding of(@NonNull View view) {
+        ViewBinding existing = registry.find(view);
         if (existing != null) {
             return existing;
         }
-        IViewBinding created = registry.create(view);
+        ViewBinding created = registry.create(view);
         registry.putTemporary(view, created);
         return created;
     }
@@ -310,8 +310,8 @@ public class ThemeManager {
      */
     @NonNull
     @SuppressWarnings("ConstantConditions")
-    public <T extends IViewBinding> T of(@NonNull View view, @NonNull Class<T> type) {
-        IViewBinding binding = of(view);
+    public <T extends ViewBinding> T of(@NonNull View view, @NonNull Class<T> type) {
+        ViewBinding binding = of(view);
         if (!type.isInstance(binding)) {
             throw new IllegalStateException("Expected " + type.getName() + " but was " + binding.getClass().getName());
         }
@@ -322,7 +322,7 @@ public class ThemeManager {
      * 正式挂载 Binding：写入正式 tag、清掉临时 tag、装容器钩子，使之与 inflate 路径一致。
      * 通常由 {@link ThemeDelegate} 在 inflate 时调用；也可对 {@link #of} 得到的临时 Binding 显式提升。
      */
-    public void attach(@NonNull View view, @NonNull IViewBinding binding) {
+    public void attach(@NonNull View view, @NonNull ViewBinding binding) {
         registry.putPermanent(view, binding);
     }
 
@@ -330,7 +330,7 @@ public class ThemeManager {
      * 只查已挂 tag 的 Binding（临时或正式）；没有则 {@code null}。
      */
     @Nullable
-    public IViewBinding find(@Nullable View view) {
+    public ViewBinding find(@Nullable View view) {
         return registry.find(view);
     }
 
@@ -338,8 +338,8 @@ public class ThemeManager {
      * 只查已挂 tag 且类型匹配的 Binding；没有或不匹配则 {@code null}。
      */
     @Nullable
-    public <T extends IViewBinding> T find(@Nullable View view, @NonNull Class<T> type) {
-        IViewBinding binding = find(view);
+    public <T extends ViewBinding> T find(@Nullable View view, @NonNull Class<T> type) {
+        ViewBinding binding = find(view);
         return type.isInstance(binding) ? type.cast(binding) : null;
     }
 

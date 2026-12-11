@@ -17,7 +17,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import io.github.oppsgo.android.theme.ThemeKey
 import io.github.oppsgo.android.theme.ThemeManager
-import io.github.oppsgo.android.theme.binding.ViewBinding
 import io.github.oppsgo.android.theme.resource.ColorRef
 import io.github.oppsgo.themeless.R
 
@@ -87,11 +86,9 @@ class ThemeBottomSheetFragment : BottomSheetDialogFragment() {
             val row = requireActivity().layoutInflater.inflate(R.layout.item_theme_row, rows, false)
             row.findViewById<TextView>(R.id.itemTitle).setText(spec.titleRes)
             row.findViewById<TextView>(R.id.itemSubtitle).setText(spec.subtitleRes)
-            (ThemeManager.get().of(row) as? ViewBinding)
-                ?.setBackground(ColorRef.of(spec.bgColorRes))
+            ThemeManager.get().of(row).setBackground(ColorRef.of(spec.bgColorRes))
             row.findViewById<View>(R.id.itemAccent)?.let { accent ->
-                (ThemeManager.get().of(accent) as? ViewBinding)
-                    ?.setBackground(ColorRef.of(spec.accentColorRes))
+                ThemeManager.get().of(accent).setBackground(ColorRef.of(spec.accentColorRes))
             }
             if (index > 0) {
                 val lp = row.layoutParams as LinearLayout.LayoutParams

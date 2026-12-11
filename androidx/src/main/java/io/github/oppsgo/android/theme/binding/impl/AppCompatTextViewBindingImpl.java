@@ -1,4 +1,4 @@
-package io.github.oppsgo.android.theme.binding.appcompat;
+package io.github.oppsgo.android.theme.binding.impl;
 
 import android.widget.TextView;
 
@@ -6,7 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatTextView;
 
 import io.github.oppsgo.android.theme.androidx.R2;
-import io.github.oppsgo.android.theme.binding.TextViewBinding;
+import io.github.oppsgo.android.theme.binding.impl.TextViewBindingImpl;
 
 /**
  * {@link AppCompatTextView} 及同继承链（AppCompatButton / AppCompatEditText / MaterialButton 等）：
@@ -15,7 +15,7 @@ import io.github.oppsgo.android.theme.binding.TextViewBinding;
  * 具体属性能力见 {@link TextViewBinding}；drawable 值经 Resolver 的
  * {@code AppCompatResources} 加载，低版本 vector 同样有效。
  */
-public class AppCompatTextViewBinding extends TextViewBinding {
+public class AppCompatTextViewBindingImpl extends TextViewBindingImpl {
 
     /** {@code app:backgroundTint} → 平台 {@code android:backgroundTint}。 */
     public static final int ATTR_BACKGROUND_TINT_COMPAT = R2.appcompat.attr.backgroundTint;
@@ -34,7 +34,7 @@ public class AppCompatTextViewBinding extends TextViewBinding {
     /** {@code app:drawableEndCompat} → 平台 {@code android:drawableEnd}。 */
     public static final int ATTR_DRAWABLE_END_COMPAT = R2.appcompat.attr.drawableEndCompat;
 
-    public AppCompatTextViewBinding(@NonNull TextView view) {
+    public AppCompatTextViewBindingImpl(@NonNull TextView view) {
         super(view);
         alias(ATTR_BACKGROUND_TINT_COMPAT, ATTR_BACKGROUND_TINT);
         alias(ATTR_DRAWABLE_TINT_COMPAT, ATTR_DRAWABLE_TINT);
