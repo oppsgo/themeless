@@ -134,7 +134,21 @@ public class ThemeManager {
         installed.resolver = resolver;
         installed.modCount.incrementAndGet();
         // 委托刚查到，直接复用，不再按 Activity 重复 findDelegate。
-        refreshDelegate(installed);
+        refreshDelegate(installed, true);
+    }
+
+    /**
+     * Resolver 不换，但它给出的资源变了（如跟随系统时系统切了亮暗）：递增刷新代数，并强制刷整页。
+     * <p>
+     * 递增代数后，当前不在界面上的 View（RecyclerView 缓存池、ViewPager 屏幕外页）
+     * 挂回来时 {@link IViewBinding#refresh()} 会发现代数变了，从而补刷。
+     * 必须先 {@link #install} 并 {@link #apply} 过，否则这里直接返回。
+     */
+    public void invalidate(@Nullable Context context) {
+        ThemeDelegate installed = findDelegate(context);
+        if (installed == null || installed.resolver == null) return;
+        installed.modCount.incrementAndGet();
+        refreshDelegate(installed, true);
     }
 
     public void applyDayNight(Context context, boolean night) {
@@ -191,21 +205,27 @@ public class ThemeManager {
     }
 
     /**
-     * 刷该 Activity 的内容树，以及已登记的 Dialog / PopupWindow 内容根。
+     * 按需刷该 Activity 的内容树，以及已登记的 Dialog / PopupWindow 内容根：不递增刷新代数，
+     * 每个根走 {@link IViewBinding#refresh()}，代数与上次 apply 一致的直接跳过。
      * <p>
-     * Activity 最多落到 {@code setContentView} 那一层（{@code android.R.id.content} 的直接子 View）；
-     * 浮层只刷登记的内容根。更深层由 {@link IViewBinding#apply} 沿 Binding 树继续传递。
+     * 资源变了要强制刷，用 {@link #invalidate}；换 Resolver 用 {@link #apply}。
      */
     public void refresh(@Nullable Context context) {
         ThemeDelegate installed = findDelegate(context);
         if (installed == null) return;
-        refreshDelegate(installed);
+        refreshDelegate(installed, false);
     }
 
     /**
      * 刷已定位委托对应的那一页：内容树 + 已登记浮层根 + 整页回调。
+     * <p>
+     * Activity 最多落到 {@code setContentView} 那一层（{@code android.R.id.content} 的直接子 View）；
+     * 浮层只刷登记的内容根。更深层由 Binding 树继续传递。
+     *
+     * @param force true：每个根 {@link IViewBinding#apply}；false：每个根 {@link IViewBinding#refresh()}，
+     *              整页回调只在有根真的刷了时才发。
      */
-    private void refreshDelegate(@NonNull ThemeDelegate installed) {
+    private void refreshDelegate(@NonNull ThemeDelegate installed, boolean force) {
         Activity activity = installed.activity;
         // isDestroyed() 是 API 17；低版本只靠 isFinishing() 判断。
         if (activity.isFinishing()
@@ -216,9 +236,10 @@ public class ThemeManager {
         if (resolver == null) return;
         // 必须用 Activity 上记下的 resolver。Dialog / PopupWindow 的 Context
         // 常常找不到 ThemeDelegate，按 View.getContext() 取会直接跳过，浮层就不变色。
+        boolean changed = false;
         View content = activity.findViewById(Window.ID_ANDROID_CONTENT);
         if (content != null) {
-            applyRoot(resolver, content);
+            changed = refreshRoot(resolver, content, force);
         }
         for (View root : installed.copyWindowRoots()) {
             // isAttachedToWindow() 是 API 19；低版本用 getWindowToken() != null 近似判断。
@@ -226,26 +247,35 @@ public class ThemeManager {
                     ? root.isAttachedToWindow()
                     : root.getWindowToken() != null;
             if (attached) {
-                applyRoot(resolver, root);
+                changed |= refreshRoot(resolver, root, force);
             }
         }
-        installed.notifyThemeUpdate(resolver);
+        if (force || changed) {
+            installed.notifyThemeUpdate(resolver);
+        }
     }
 
     /**
-     * 只刷指定根：根自己有 Binding 就刷它，否则刷直接子 View 里已挂 Binding 的。
-     * 更深层由各 Binding 的 {@link IViewBinding#apply} 继续传递。
+     * 强制：{@link IViewBinding#apply}。按需：{@link IViewBinding#refresh()}；
+     * 浮层根的 Context 找不到委托时 Binding 判断不了代数，也拿不到 Resolver，只能回退强制刷。
+     */
+    private boolean refreshRoot(@NonNull ResourceResolver resolver, @NonNull View root, boolean force) {
+        IViewBinding binding = this.of(root);
+        if (force || getModCount(root.getContext()) == MOD_COUNT_NONE) {
+            return binding.apply(resolver);
+        }
+        return binding.refresh();
+    }
+
+    /**
+     * 按需刷指定根：走 {@link IViewBinding#refresh()}，代数与上次 apply 一致的直接跳过，不递增代数。
+     * 用于 Adapter 重新绑定等场景，复用的 View 已是最新时不再重写。
      */
     public void refresh(@Nullable View root) {
         if (root == null) return;
-        ResourceResolver resolver = getResolver(root.getContext());
-        if (resolver != null) {
-            applyRoot(resolver, root);
+        if (getResolver(root.getContext()) != null) {
+            this.of(root).refresh();
         }
-    }
-
-    private void applyRoot(@NonNull ResourceResolver resolver, @NonNull View root) {
-        this.of(root).apply(resolver);
     }
 
     /**
